@@ -3,18 +3,25 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Staff Attendance Register</title>
 
-<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<!-- Barcode scanning -->
+<script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+
+<!-- PDF creation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+
+<!-- PDF document merging -->
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 
 <style>
 :root{
  --green:#087a45;
  --dark:#075631;
  --black:#17231d;
- --white:#fff;
  --light:#f2f7f3;
+ --white:#fff;
  --grey:#66736b;
  --border:#dce7df;
  --red:#c62828;
@@ -32,18 +39,18 @@ header{
  padding:23px 12px;
  text-align:center;
 }
-header h1{margin:0;font-size:24px}
+header h1{margin:0;font-size:23px}
 header p{font-size:13px;margin-bottom:0}
 .container{max-width:900px;margin:20px auto;padding:12px}
 .card{
  background:white;
  border:1px solid var(--border);
  border-radius:12px;
- padding:20px;
+ padding:19px;
  margin-bottom:17px;
  box-shadow:0 3px 12px #00000008;
 }
-h2{font-size:19px;margin:0 0 16px}
+h2{font-size:19px;margin:0 0 15px}
 label{
  display:block;
  font-weight:bold;
@@ -60,13 +67,13 @@ input,select{
 }
 button{
  border:0;
- padding:13px 17px;
+ padding:13px 16px;
  border-radius:7px;
  font-weight:bold;
  font-size:14px;
  cursor:pointer;
 }
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
 .green{background:var(--green);color:white}
 .black{background:var(--black);color:white}
 .grey{background:#e9efeb;color:var(--black)}
@@ -88,23 +95,37 @@ button:disabled{opacity:.5}
  padding:14px;
  margin-top:15px;
 }
-#video{
+.video-wrap{
+ position:relative;
  width:100%;
- height:280px;
- background:black;
- object-fit:cover;
+ overflow:hidden;
  border-radius:8px;
+ background:black;
+}
+#video{
+ display:block;
+ width:100%;
+ height:290px;
+ object-fit:cover;
+}
+.scan-frame{
+ position:absolute;
+ width:90%;
+ height:105px;
+ left:5%;
+ top:50%;
+ transform:translateY(-50%);
+ border:3px solid #37ed87;
+ border-radius:9px;
+ pointer-events:none;
+ box-shadow:0 0 0 999px #00000035;
 }
 .camera-message{
  text-align:center;
  padding:10px;
  font-size:13px;
 }
-#scanResult{
- text-align:center;
- padding:9px;
- font-weight:bold;
-}
+#scanResult{text-align:center;padding:8px;font-weight:bold}
 .notice{
  padding:12px;
  background:#edf7ef;
@@ -122,6 +143,7 @@ button:disabled{opacity:.5}
 }
 .checkbox input{width:20px;height:20px}
 #signature{
+ display:block;
  width:100%;
  height:160px;
  border:2px dashed #aebeb2;
@@ -168,12 +190,30 @@ th{background:#eaf3ec}
  border-radius:8px;
  margin-top:12px;
 }
-.file-link{
- color:var(--green);
- font-weight:bold;
- cursor:pointer;
-}
 .hidden{display:none!important}
+.action-buttons{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+ margin-top:12px;
+}
+.action-buttons button{width:100%}
+#pdfStatus{
+ font-size:13px;
+ margin-top:12px;
+ line-height:1.6;
+}
+.whatsapp-info{
+ background:#edf7ef;
+ padding:13px;
+ border-radius:8px;
+ margin-top:12px;
+}
+.whatsapp-number{
+ font-size:21px;
+ font-weight:bold;
+ color:var(--green);
+}
 footer{
  text-align:center;
  padding:20px;
@@ -185,13 +225,10 @@ footer{
  .card{padding:15px}
 }
 @media print{
- header,.no-print,#scannerArea,footer,
- .file-box button{display:none!important}
+ header,.no-print,footer{display:none!important}
  body{background:white}
  .container{max-width:none;margin:0}
  .card{box-shadow:none;border:0}
- .table-wrap{overflow:visible}
- table{min-width:0;font-size:9px}
 }
 </style>
 </head>
@@ -208,192 +245,220 @@ footer{
 <!-- STAFF DETAILS -->
 
 <div class="card">
- <h2>Staff Attendance Details</h2>
+<h2>Staff Attendance Details</h2>
 
- <label>South African ID Number</label>
- <input id="staffId" type="text"
- maxlength="13" inputmode="numeric"
+<label>South African ID Number</label>
+<input id="staffId" maxlength="13" inputmode="numeric"
  placeholder="Scan or enter 13-digit ID number">
 
- <button class="scan-button no-print" onclick="openCamera()">
- SCAN ID
+<button class="scan-button no-print" onclick="openCamera()">
+ OPEN ID SCANNER
+</button>
+
+<!-- CAMERA -->
+
+<div id="scannerArea">
+
+ <p style="text-align:center;font-weight:bold">
+  POSITION ID BARCODE INSIDE THE GREEN FRAME
+ </p>
+
+ <div class="video-wrap">
+  <video id="video" autoplay muted playsinline></video>
+  <div class="scan-frame"></div>
+ </div>
+
+ <div id="cameraMessage" class="camera-message">
+  Camera ready.
+ </div>
+
+ <button class="green full" id="scanButton"
+ onclick="startBarcodeScan()">
+ SCAN BARCODE
  </button>
 
- <!-- CAMERA SECTION -->
+ <div id="scanResult"></div>
 
- <div id="scannerArea">
+ <button class="red full" onclick="closeCamera()">
+ CLOSE CAMERA
+ </button>
 
-  <p style="text-align:center;font-weight:bold">
-   ID BARCODE SCANNER
-  </p>
+</div>
 
-  <video id="video" autoplay muted playsinline></video>
+<div id="staffMessage" class="notice">
+ Open the camera and press SCAN BARCODE.
+</div>
 
-  <div class="camera-message" id="cameraMessage">
-   Position the barcode inside the camera view.
-  </div>
+<label>Staff Full Name</label>
+<input id="staffName" placeholder="Enter full name">
 
-  <button class="green full" id="scanBarcodeBtn"
-   onclick="scanBarcode()">
-   SCAN BARCODE
-  </button>
+<label>Attendance Date</label>
+<input type="date" id="attendanceDate">
 
-  <div id="scanResult"></div>
+<label>Attendance Status</label>
+<select id="attendanceStatus" onchange="statusChanged()">
+ <option value="Present">Present</option>
+ <option value="Sick">Sick</option>
+ <option value="Absent">Absent</option>
+</select>
 
-  <button class="red full" onclick="closeCamera()">
-   CLOSE CAMERA
-  </button>
+<!-- SICK LEAVE -->
 
- </div>
+<div id="sickSection" class="hidden file-box">
 
- <div id="staffMessage" class="notice">
-  Click SCAN ID to open your camera.
- </div>
+ <strong>SICK LEAVE DOCUMENT</strong>
 
- <label>Staff Full Name</label>
- <input id="staffName" type="text"
- placeholder="Enter staff full name">
+ <p style="font-size:13px">
+ Upload the doctor's letter or medical certificate.
+ It will be included in the attendance PDF.
+ </p>
 
- <label>Attendance Date</label>
- <input id="attendanceDate" type="date">
+ <label>Doctor's Letter / Medical Proof</label>
 
- <label>Attendance Status</label>
- <select id="attendanceStatus" onchange="statusChanged()">
-  <option value="Present">Present</option>
-  <option value="Sick">Sick</option>
-  <option value="Absent">Absent</option>
- </select>
+ <input type="file" id="doctorLetter"
+ accept=".pdf,image/jpeg,image/png,image/webp">
 
- <!-- SICK LEAVE PROOF -->
+ <div id="filePreview"></div>
 
- <div id="sickSection" class="hidden">
+</div>
 
-  <div class="file-box">
-   <strong>SICK LEAVE SUPPORTING DOCUMENT</strong>
+<div id="absentSection" class="hidden notice">
+ Staff member will be recorded as absent.
+</div>
 
-   <p style="font-size:13px">
-    Upload the doctor's letter or medical certificate
-    confirming the staff member's sickness.
-   </p>
+<label>Attendance Time</label>
+<input id="attendanceTime" readonly>
 
-   <label>Upload Doctor's Letter</label>
+<div class="checkbox">
+ <input type="checkbox" id="confirm">
+ <label for="confirm" style="margin:0">
+  I confirm that the information is correct.
+ </label>
+</div>
 
-   <input type="file" id="doctorLetter"
-    accept="image/*,.pdf">
-
-   <div id="filePreview"></div>
-
-   <p style="font-size:12px;color:#66736b">
-    Accepted formats: PDF, JPG, PNG and other images.
-   </p>
-  </div>
-
- </div>
-
- <div id="absentSection" class="hidden">
-  <div class="notice">
-   The staff member will be recorded as absent.
-  </div>
- </div>
-
- <label>Attendance Time</label>
- <input id="attendanceTime" readonly>
-
- <div class="checkbox" id="confirmationSection">
-  <input type="checkbox" id="confirm">
-  <label for="confirm" style="margin:0">
-   I confirm that the attendance information is correct.
-  </label>
- </div>
 </div>
 
 
 <!-- SIGNATURE -->
 
 <div class="card" id="signatureSection">
- <h2>Staff Signature</h2>
 
- <p style="font-size:13px;color:#66736b">
-  Sign inside the box when marking attendance as Present.
- </p>
+<h2>Staff Signature</h2>
 
- <canvas id="signature"></canvas>
+<p style="font-size:13px">
+ Sign below when marking attendance as Present.
+</p>
 
- <button class="grey no-print" onclick="clearSignature()">
+<canvas id="signature"></canvas>
+
+<button class="grey no-print" onclick="clearSignature()">
  CLEAR SIGNATURE
- </button>
+</button>
 
- <button class="green full no-print" onclick="submitAttendance()">
+<button class="green full no-print" onclick="submitAttendance()">
  SUBMIT ATTENDANCE
- </button>
+</button>
 
- <div id="resultMessage"></div>
+<div id="resultMessage"></div>
+
+</div>
+
+
+<!-- PDF AND WHATSAPP -->
+
+<div class="card">
+
+<h2>Attendance PDF & WhatsApp Submission</h2>
+
+<p style="font-size:13px;color:#66736b">
+ Generate a PDF containing the attendance details,
+ staff signature and supporting sick-leave documents.
+ Share the PDF through WhatsApp.
+</p>
+
+<div class="whatsapp-info">
+ <strong>OFFICIAL ATTENDANCE WHATSAPP NUMBER</strong>
+ <div class="whatsapp-number">084 218 0202</div>
+ <small>International format: +27 84 218 0202</small>
+</div>
+
+<button class="green full" id="shareButton"
+ onclick="generateAndSharePDF()">
+ GENERATE PDF & SHARE TO WHATSAPP
+</button>
+
+<button class="black full" onclick="downloadPDF()">
+ DOWNLOAD ATTENDANCE PDF
+</button>
+
+<div id="pdfStatus"></div>
+
 </div>
 
 
 <!-- DASHBOARD -->
 
 <div class="card">
- <h2>Attendance Dashboard</h2>
 
- <div class="stats">
-  <div class="stat">
-   <strong id="totalToday">0</strong>
-   <span>Present Today</span>
-  </div>
+<h2>Attendance Dashboard</h2>
 
-  <div class="stat">
-   <strong id="totalSick">0</strong>
-   <span>Sick Records</span>
-  </div>
+<div class="stats">
 
-  <div class="stat">
-   <strong id="totalAbsent">0</strong>
-   <span>Absent Records</span>
-  </div>
-
-  <div class="stat">
-   <strong id="totalAll">0</strong>
-   <span>Total Records</span>
-  </div>
+ <div class="stat">
+  <strong id="totalToday">0</strong>
+  <span>Present Today</span>
  </div>
+
+ <div class="stat">
+  <strong id="totalSick">0</strong>
+  <span>Sick Records</span>
+ </div>
+
+ <div class="stat">
+  <strong id="totalAbsent">0</strong>
+  <span>Absent Records</span>
+ </div>
+
+ <div class="stat">
+  <strong id="totalAll">0</strong>
+  <span>Total Records</span>
+ </div>
+
+</div>
 </div>
 
 
 <!-- HISTORY -->
 
 <div class="card">
- <h2>Attendance History</h2>
 
- <div class="no-print">
-  <button class="green" onclick="printRegister()">
-   PRINT REGISTER
-  </button>
+<h2>Attendance History</h2>
 
-  <button class="black" onclick="exportCSV()">
-   EXPORT CSV
-  </button>
- </div>
+<div class="no-print action-buttons">
+ <button class="green" onclick="printRegister()">PRINT REGISTER</button>
+ <button class="black" onclick="exportCSV()">EXPORT CSV</button>
+</div>
 
- <br>
+<br>
 
- <div class="table-wrap">
-  <table>
-   <thead>
-    <tr>
-     <th>No.</th>
-     <th>Staff Name</th>
-     <th>ID Number</th>
-     <th>Date</th>
-     <th>Status</th>
-     <th>Time</th>
-     <th>Proof</th>
-    </tr>
-   </thead>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+ <th>No.</th>
+ <th>Staff Name</th>
+ <th>ID Number</th>
+ <th>Date</th>
+ <th>Status</th>
+ <th>Time</th>
+ <th>Proof</th>
+</tr>
+</thead>
 
-   <tbody id="attendanceList"></tbody>
-  </table>
- </div>
+<tbody id="attendanceList"></tbody>
+</table>
+</div>
+
 </div>
 
 </div>
@@ -407,20 +472,28 @@ footer{
 <script>
 
 /* ==================================
-   DATABASE
+   SETTINGS AND DATABASE
 ================================== */
+
+// WhatsApp number in international format.
+// South African 084 becomes 2784.
+
+const WHATSAPP_NUMBER = "27842180202";
 
 let records = JSON.parse(
  localStorage.getItem("staffAttendance") || "[]"
 );
 
-let codeReader = null;
 let cameraStream = null;
 let cameraReady = false;
 let scanning = false;
+let codeReader = null;
+
 let hasSignature = false;
-let selectedFileData = "";
+let selectedFile = null;
 let selectedFileName = "";
+
+let latestPDF = null;
 
 
 /* ==================================
@@ -447,7 +520,7 @@ setInterval(updateTime,1000);
 
 
 /* ==================================
-   BEEP SOUND
+   SOUND
 ================================== */
 
 function playBeep(){
@@ -518,40 +591,71 @@ function validSAID(id){
 
 
 /* ==================================
+   EXTRACT ID FROM BARCODE
+================================== */
+
+function extractID(text){
+
+ if(!text)return null;
+
+ // Look for a continuous 13-digit ID number.
+
+ const matches=text.match(/\d{13}/g)||[];
+
+ for(const candidate of matches){
+  if(validSAID(candidate))return candidate;
+ }
+
+ // Also handle data containing spaces and separators.
+
+ const digits=text.replace(/\D/g,"");
+
+ if(digits.length>=13){
+
+  for(let i=0;i<=digits.length-13;i++){
+
+   const candidate=digits.substring(i,i+13);
+
+   if(validSAID(candidate))return candidate;
+  }
+ }
+
+ return null;
+}
+
+
+/* ==================================
    OPEN CAMERA
 ================================== */
 
 async function openCamera(){
 
- const area=document.getElementById("scannerArea");
- const video=document.getElementById("video");
+ closeCamera();
+
+ document.getElementById("scannerArea").style.display="block";
+
  const message=document.getElementById("cameraMessage");
 
- area.style.display="block";
-
- message.textContent="Opening camera...";
-
- document.getElementById("scanResult").textContent="";
-
- if(!navigator.mediaDevices ||
-    !navigator.mediaDevices.getUserMedia){
-
-  message.textContent=
-   "Camera unavailable. Open this page using HTTPS and allow camera permission.";
-
-  return;
- }
+ message.textContent="Requesting camera permission...";
 
  try{
+
+  if(!navigator.mediaDevices ||
+     !navigator.mediaDevices.getUserMedia){
+
+   throw new Error("Camera requires HTTPS.");
+  }
 
   cameraStream=await navigator.mediaDevices.getUserMedia({
    audio:false,
    video:{
     facingMode:{ideal:"environment"},
-    width:{ideal:1280},
-    height:{ideal:720}
+    width:{ideal:1920},
+    height:{ideal:1080}
    }
   });
+
+  const video=document.getElementById("video");
 
   video.srcObject=cameraStream;
 
@@ -560,14 +664,14 @@ async function openCamera(){
   cameraReady=true;
 
   message.textContent=
-   "Camera ready. Position the barcode inside the camera view, then press SCAN BARCODE.";
+   "Camera ready. Position the barcode inside the green frame and press SCAN BARCODE.";
 
  }catch(error){
 
   console.error(error);
 
   message.textContent=
-   "Camera permission denied or camera unavailable. Please allow camera access.";
+   "Camera could not open. Allow camera permission and use HTTPS.";
 
   cameraReady=false;
  }
@@ -575,11 +679,10 @@ async function openCamera(){
 
 
 /* ==================================
-   SCAN BARCODE BUTTON
-   SCANNING ONLY STARTS WHEN CLICKED
+   START BARCODE SCAN
 ================================== */
 
-async function scanBarcode(){
+function startBarcodeScan(){
 
  if(!cameraReady){
   alert("Please open the camera first.");
@@ -595,87 +698,108 @@ async function scanBarcode(){
 
  scanning=true;
 
- const btn=document.getElementById("scanBarcodeBtn");
+ const button=document.getElementById("scanButton");
  const message=document.getElementById("cameraMessage");
  const resultBox=document.getElementById("scanResult");
  const video=document.getElementById("video");
 
- btn.disabled=true;
- btn.textContent="SCANNING...";
- message.textContent="Reading ID barcode. Please hold your ID steady.";
+ button.disabled=true;
+ button.textContent="SCANNING...";
  resultBox.textContent="";
+
+ message.textContent=
+  "Reading barcode... Hold your ID steady.";
+
+ const formats=[
+  ZXing.BarcodeFormat.PDF_417,
+  ZXing.BarcodeFormat.QR_CODE,
+  ZXing.BarcodeFormat.CODE_128,
+  ZXing.BarcodeFormat.CODE_39,
+  ZXing.BarcodeFormat.DATA_MATRIX
+ ];
+
+ const hints=new Map();
+
+ hints.set(
+  ZXing.DecodeHintType.POSSIBLE_FORMATS,
+  formats
+ );
+
+ hints.set(
+  ZXing.DecodeHintType.TRY_HARDER,
+  true
+ );
 
  try{
 
-  const hints=new Map();
-
-  hints.set(
-   ZXing.DecodeHintType.POSSIBLE_FORMATS,
-   [
-    ZXing.BarcodeFormat.PDF_417,
-    ZXing.BarcodeFormat.CODE_128,
-    ZXing.BarcodeFormat.CODE_39,
-    ZXing.BarcodeFormat.QR_CODE,
-    ZXing.BarcodeFormat.DATA_MATRIX
-   ]
-  );
-
-  hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
-
   codeReader=new ZXing.BrowserMultiFormatReader(hints);
 
-  // Decode the barcode from the camera video.
-  // This is a single scan, started by the button.
+  // Keep reading the camera continuously.
+  // The user starts this process by clicking SCAN BARCODE.
 
-  const decoded=await codeReader.decodeOnceFromVideoElement(video);
+  codeReader.decodeFromVideoElement(
+   video,
+   (result,error)=>{
 
-  const barcodeText=decoded.getText();
+    if(!scanning || !result)return;
 
-  const matches=barcodeText.match(/\d{13}/g)||[];
+    const raw=result.getText();
 
-  const foundID=matches.find(validSAID);
+    const id=extractID(raw);
 
-  if(!foundID){
+    if(id){
+     successfulScan(id);
+    }else{
+     message.textContent=
+      "Barcode detected, but no valid 13-digit ID found. Keep the barcode steady.";
+    }
 
-   message.textContent=
-    "Barcode read, but a valid 13-digit ID number was not found. Try again.";
-
-   resultBox.textContent="ID NOT RECOGNISED";
-
-   scanning=false;
-   btn.disabled=false;
-   btn.textContent="SCAN BARCODE";
-
-   return;
-  }
-
-  document.getElementById("staffId").value=foundID;
-
-  playBeep();
-
-  resultBox.innerHTML=
-   '<span style="color:#64ed99">SUCCESSFUL SCAN! TIT!</span>';
-
-  message.textContent="ID number successfully extracted.";
-
-  document.getElementById("staffMessage").innerHTML=
-   '<span class="success">ID successfully scanned and inserted.</span>';
-
-  closeCamera();
-
-  document.getElementById("staffName").focus();
+   }
+  );
 
  }catch(error){
 
   console.error(error);
 
   message.textContent=
-   "Barcode not detected. Position the barcode clearly and press SCAN BARCODE again.";
+   "Unable to start barcode reader. Please try again.";
 
   scanning=false;
-  btn.disabled=false;
-  btn.textContent="SCAN BARCODE";
+  button.disabled=false;
+  button.textContent="SCAN BARCODE";
  }
+}
+
+
+/* ==================================
+   SUCCESSFUL SCAN
+================================== */
+
+function successfulScan(id){
+
+ if(!scanning)return;
+
+ scanning=false;
+
+ document.getElementById("staffId").value=id;
+
+ document.getElementById("staffMessage").innerHTML=
+  '<span class="success">ID NUMBER SUCCESSFULLY READ AND INSERTED!</span>';
+
+ document.getElementById("scanResult").innerHTML=
+  '<span style="color:#64ed99">SUCCESSFUL SCAN - TIT!</span>';
+
+ document.getElementById("cameraMessage").textContent=
+  "ID barcode successfully read.";
+
+ document.getElementById("scanButton").disabled=false;
+ document.getElementById("scanButton").textContent="SCAN BARCODE";
+
+ playBeep();
+
+ closeCamera();
+
+ document.getElementById("staffName").focus();
 }
 
 
@@ -685,11 +809,14 @@ async function scanBarcode(){
 
 function closeCamera(){
 
- cameraReady=false;
  scanning=false;
+ cameraReady=false;
 
  if(codeReader){
-  try{codeReader.reset()}catch(e){}
+  try{
+   codeReader.reset();
+  }catch(e){}
+  codeReader=null;
  }
 
  if(cameraStream){
@@ -697,14 +824,12 @@ function closeCamera(){
   cameraStream=null;
  }
 
- const video=document.getElementById("video");
+ document.getElementById("video").srcObject=null;
 
- video.srcObject=null;
+ document.getElementById("scanButton").disabled=false;
+ document.getElementById("scanButton").textContent="SCAN BARCODE";
 
  document.getElementById("scannerArea").style.display="none";
-
- document.getElementById("scanBarcodeBtn").disabled=false;
- document.getElementById("scanBarcodeBtn").textContent="SCAN BARCODE";
 }
 
 
@@ -712,7 +837,8 @@ function closeCamera(){
    MANUAL ID ENTRY
 ================================== */
 
-document.getElementById("staffId").addEventListener("input",function(){
+document.getElementById("staffId")
+.addEventListener("input",function(){
 
  this.value=this.value.replace(/\D/g,"").slice(0,13);
 
@@ -721,7 +847,7 @@ document.getElementById("staffId").addEventListener("input",function(){
   document.getElementById("staffMessage").innerHTML=
    validSAID(this.value)
    ? '<span class="success">Valid ID number format.</span>'
-   : '<span class="error">Invalid ID number. Please check it.</span>';
+   : '<span class="error">Invalid ID number. Please check.</span>';
  }
 });
 
@@ -734,29 +860,17 @@ function statusChanged(){
 
  const status=document.getElementById("attendanceStatus").value;
 
- const sick=document.getElementById("sickSection");
- const absent=document.getElementById("absentSection");
- const signature=document.getElementById("signatureSection");
+ document.getElementById("sickSection")
+ .classList.toggle("hidden",status!=="Sick");
 
- sick.classList.add("hidden");
- absent.classList.add("hidden");
+ document.getElementById("absentSection")
+ .classList.toggle("hidden",status!=="Absent");
 
- if(status==="Sick"){
-  sick.classList.remove("hidden");
-  signature.classList.add("hidden");
- }
-
- else if(status==="Absent"){
-  absent.classList.remove("hidden");
-  signature.classList.add("hidden");
- }
-
- else{
-  signature.classList.remove("hidden");
- }
+ document.getElementById("signatureSection")
+ .classList.toggle("hidden",status!=="Present");
 
  document.getElementById("doctorLetter").required=
-  status==="Sick";
+ status==="Sick";
 }
 
 
@@ -771,41 +885,30 @@ document.getElementById("doctorLetter")
 
  if(!file)return;
 
- const maxSize=5*1024*1024;
-
- if(file.size>maxSize){
-  alert("File is too large. Maximum allowed size is 5MB.");
+ if(file.size>5*1024*1024){
+  alert("Maximum document size is 5MB.");
   this.value="";
+  selectedFile=null;
   return;
  }
 
- const allowed=
+ const valid=
   file.type==="application/pdf" ||
-  file.type.startsWith("image/");
+  file.type==="image/jpeg" ||
+  file.type==="image/png";
 
- if(!allowed){
-  alert("Please upload a PDF or image.");
+ if(!valid){
+  alert("Please upload a PDF, JPG or PNG document.");
   this.value="";
   return;
  }
 
- const reader=new FileReader();
+ selectedFile=file;
+ selectedFileName=file.name;
 
- reader.onload=function(e){
-
-  selectedFileData=e.target.result;
-  selectedFileName=file.name;
-
-  document.getElementById("filePreview").innerHTML=
-   '<p class="success">Document successfully uploaded: '+
-   escapeHTML(file.name)+'</p>';
- };
-
- reader.onerror=function(){
-  alert("Unable to read the selected document.");
- };
-
- reader.readAsDataURL(file);
+ document.getElementById("filePreview").innerHTML=
+  '<p class="success">Document selected: '+
+  escapeHTML(file.name)+'</p>';
 });
 
 
@@ -821,7 +924,6 @@ let drawing=false;
 function resizeCanvas(){
 
  const old=hasSignature?canvas.toDataURL():null;
-
  const width=canvas.getBoundingClientRect().width;
 
  canvas.width=width*devicePixelRatio;
@@ -830,9 +932,11 @@ function resizeCanvas(){
  ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
  ctx.lineWidth=2.5;
  ctx.lineCap="round";
+ ctx.lineJoin="round";
  ctx.strokeStyle="#111";
 
  if(old){
+
   const img=new Image();
 
   img.onload=()=>{
@@ -844,6 +948,7 @@ function resizeCanvas(){
 }
 
 resizeCanvas();
+
 window.addEventListener("resize",resizeCanvas);
 
 function position(e){
@@ -903,29 +1008,29 @@ function clearSignature(){
 
 
 /* ==================================
-   SUBMIT ATTENDANCE
+   SAVE ATTENDANCE
 ================================== */
 
-async function submitAttendance(){
+function submitAttendance(){
 
  const id=document.getElementById("staffId").value.trim();
  const name=document.getElementById("staffName").value.trim();
  const date=document.getElementById("attendanceDate").value;
  const status=document.getElementById("attendanceStatus").value;
- const time=new Date().toLocaleTimeString("en-ZA");
+ const time=document.getElementById("attendanceTime").value;
 
- if(!validSAID(id)){
-  alert("Please enter or scan a valid 13-digit ID number.");
+ if(!/^\d{13}$/.test(id)){
+  alert("Please scan or enter a 13-digit ID number.");
   return;
  }
 
  if(!name){
-  alert("Please enter the staff member's full name.");
+  alert("Enter the staff member's name.");
   return;
  }
 
  if(!date){
-  alert("Please select the attendance date.");
+  alert("Select the attendance date.");
   return;
  }
 
@@ -934,35 +1039,33 @@ async function submitAttendance(){
   return;
  }
 
- if(status==="Present" && !hasSignature){
-  alert("Staff signature is required for Present attendance.");
+ if(status==="Present"&&!hasSignature){
+  alert("Staff signature is required.");
   return;
  }
 
- if(status==="Sick" && !selectedFileData){
-  alert("Please upload the doctor's letter as proof of sickness.");
+ if(status==="Sick"&&!selectedFile){
+  alert("Please upload the doctor's letter.");
   return;
  }
-
- // Prevent duplicate records for the same staff member and date.
 
  const duplicate=records.some(r=>
-  r.id===id && r.date===date
+  r.id===id&&r.date===date
  );
 
  if(duplicate){
-  alert("An attendance record already exists for this staff member on this date.");
+  alert("This staff member already has an attendance record for this date.");
   return;
  }
 
  const record={
-  id:id,
-  name:name,
-  date:date,
-  time:time,
-  status:status,
+  id,
+  name,
+  date,
+  status,
+  time,
   signature:status==="Present"?canvas.toDataURL("image/png"):"",
-  proof:status==="Sick"?selectedFileData:"",
+  proof:status==="Sick"?selectedFile:"",
   proofName:status==="Sick"?selectedFileName:"",
   createdAt:new Date().toISOString()
  };
@@ -971,20 +1074,23 @@ async function submitAttendance(){
 
  try{
 
-  localStorage.setItem("staffAttendance",JSON.stringify(records));
+  localStorage.setItem(
+   "staffAttendance",
+   JSON.stringify(records)
+  );
 
  }catch(error){
 
   records.pop();
 
-  alert("Storage limit reached. Export or back up existing records before adding more documents.");
+  alert("Browser storage is full. Export or back up your records before adding more documents.");
   return;
  }
 
  renderRecords();
 
  document.getElementById("resultMessage").innerHTML=
-  '<div class="notice"><span class="success">ATTENDANCE RECORD SAVED SUCCESSFULLY!</span><br>'+
+  '<div class="notice"><span class="success">ATTENDANCE SAVED SUCCESSFULLY!</span><br>'+
   'Staff: '+escapeHTML(name)+'<br>'+
   'Date: '+escapeHTML(date)+'<br>'+
   'Status: '+escapeHTML(status)+'</div>';
@@ -1008,7 +1114,7 @@ function resetForm(){
  document.getElementById("confirm").checked=false;
  document.getElementById("doctorLetter").value="";
 
- selectedFileData="";
+ selectedFile=null;
  selectedFileName="";
 
  document.getElementById("filePreview").innerHTML="";
@@ -1022,7 +1128,7 @@ function resetForm(){
 
 
 /* ==================================
-   SAFE HTML
+   SAFE TEXT
 ================================== */
 
 function escapeHTML(value){
@@ -1038,7 +1144,7 @@ function escapeHTML(value){
 
 
 /* ==================================
-   DISPLAY RECORDS
+   ATTENDANCE HISTORY
 ================================== */
 
 function renderRecords(){
@@ -1051,18 +1157,12 @@ function renderRecords(){
 
   const tr=document.createElement("tr");
 
-  const values=[
-   index+1,
-   r.name,
-   r.id,
-   r.date,
-   r.status,
-   r.time
-  ];
-
-  values.forEach(value=>{
+  [
+   index+1,r.name,r.id,r.date,r.status,r.time
+  ].forEach(value=>{
 
    const td=document.createElement("td");
+
    td.textContent=value;
 
    if(value==="Present")td.className="status-present";
@@ -1079,15 +1179,13 @@ function renderRecords(){
    const link=document.createElement("a");
 
    link.textContent="View proof";
-   link.href=r.proof;
+   link.href=URL.createObjectURL(r.proof);
    link.target="_blank";
    link.rel="noopener";
-   link.className="file-link";
 
    proofCell.appendChild(link);
 
   }else{
-
    proofCell.textContent="—";
   }
 
@@ -1098,7 +1196,7 @@ function renderRecords(){
  const today=localDate();
 
  document.getElementById("totalToday").textContent=
-  records.filter(r=>r.date===today && r.status==="Present").length;
+  records.filter(r=>r.date===today&&r.status==="Present").length;
 
  document.getElementById("totalSick").textContent=
   records.filter(r=>r.status==="Sick").length;
@@ -1112,7 +1210,324 @@ function renderRecords(){
 
 
 /* ==================================
-   EXPORT CSV
+   CREATE ATTENDANCE PDF
+================================== */
+
+async function createAttendancePDF(){
+
+ if(!window.jspdf||!window.PDFLib){
+  throw new Error("PDF libraries failed to load. Check your internet connection.");
+ }
+
+ if(records.length===0){
+  throw new Error("No attendance records are available.");
+ }
+
+ const {jsPDF}=window.jspdf;
+
+ const pdf=new jsPDF({
+  orientation:"portrait",
+  unit:"mm",
+  format:"a4"
+ });
+
+ pdf.setFont("helvetica","bold");
+ pdf.setFontSize(19);
+ pdf.setTextColor(8,122,69);
+
+ pdf.text("STAFF ATTENDANCE REGISTER",15,20);
+
+ pdf.setFont("helvetica","normal");
+ pdf.setFontSize(10);
+ pdf.setTextColor(30,30,30);
+
+ pdf.text("Generated: "+new Date().toLocaleString("en-ZA"),15,29);
+ pdf.text("WhatsApp destination: 084 218 0202",15,35);
+
+ pdf.setDrawColor(8,122,69);
+ pdf.line(15,40,195,40);
+
+ let y=49;
+
+ pdf.setFont("helvetica","bold");
+ pdf.setFontSize(10);
+
+ const headings=[
+  "No.","Staff Name","ID Number","Date","Status","Time"
+ ];
+
+ pdf.text(headings[0],15,y);
+ pdf.text(headings[1],24,y);
+ pdf.text(headings[2],70,y);
+ pdf.text(headings[3],116,y);
+ pdf.text(headings[4],150,y);
+ pdf.text(headings[5],178,y);
+
+ y+=5;
+
+ pdf.line(15,y,195,y);
+ y+=7;
+
+ pdf.setFont("helvetica","normal");
+
+ for(let i=0;i<records.length;i++){
+
+  const r=records[i];
+
+  if(y>275){
+   pdf.addPage();
+   y=20;
+  }
+
+  pdf.setFontSize(8);
+
+  pdf.text(String(i+1),15,y);
+  pdf.text(String(r.name).slice(0,24),24,y);
+  pdf.text(String(r.id),70,y);
+  pdf.text(String(r.date),116,y);
+  pdf.text(String(r.status),150,y);
+  pdf.text(String(r.time),178,y);
+
+  y+=8;
+ }
+
+ // Add signature pages for present records.
+
+ for(const r of records){
+
+  if(!r.signature)continue;
+
+  pdf.addPage();
+
+  pdf.setFont("helvetica","bold");
+  pdf.setFontSize(16);
+  pdf.text("STAFF SIGNATURE",15,20);
+
+  pdf.setFont("helvetica","normal");
+  pdf.setFontSize(11);
+
+  pdf.text("Staff: "+r.name,15,32);
+  pdf.text("ID Number: "+r.id,15,40);
+  pdf.text("Date: "+r.date,15,48);
+  pdf.text("Status: "+r.status,15,56);
+
+  pdf.addImage(r.signature,"PNG",15,65,120,55);
+
+ }
+
+ const reportBytes=pdf.output("arraybuffer");
+
+ // Merge the uploaded supporting proof into the report.
+
+ const merged=await PDFLib.PDFDocument.load(reportBytes);
+
+ for(const r of records){
+
+  if(!r.proof)continue;
+
+  const bytes=await r.proof.arrayBuffer();
+
+  if(r.proof.type==="application/pdf"){
+
+   const supporting=await PDFLib.PDFDocument.load(bytes);
+
+   const pages=await merged.copyPages(
+    supporting,
+    supporting.getPageIndices()
+   );
+
+   pages.forEach(page=>merged.addPage(page));
+
+  }else{
+
+   const imagePDF=await PDFLib.PDFDocument.create();
+
+   let image;
+
+   if(r.proof.type==="image/jpeg"){
+    image=await imagePDF.embedJpg(bytes);
+   }else{
+    image=await imagePDF.embedPng(bytes);
+   }
+
+   const page=imagePDF.addPage([595,842]);
+
+   const scale=Math.min(
+    555/image.width,
+    790/image.height
+   );
+
+   const width=image.width*scale;
+   const height=image.height*scale;
+
+   page.drawText("SICK LEAVE SUPPORTING DOCUMENT",{
+    x:20,y:815,size:12
+   });
+
+   page.drawImage(image,{
+    x:(595-width)/2,
+    y:(790-height)/2,
+    width,
+    height
+   });
+
+   const imageBytes=await imagePDF.save();
+
+   const attached=await PDFLib.PDFDocument.load(imageBytes);
+
+   const pages=await merged.copyPages(
+    attached,
+    attached.getPageIndices()
+   );
+
+   pages.forEach(page=>merged.addPage(page));
+  }
+ }
+
+ const finalBytes=await merged.save();
+
+ return new Blob([finalBytes],{
+  type:"application/pdf"
+ });
+}
+
+
+/* ==================================
+   DOWNLOAD PDF
+================================== */
+
+async function downloadPDF(){
+
+ const status=document.getElementById("pdfStatus");
+
+ try{
+
+  status.textContent="Generating attendance PDF...";
+
+  latestPDF=await createAttendancePDF();
+
+  const url=URL.createObjectURL(latestPDF);
+
+  const a=document.createElement("a");
+
+  a.href=url;
+  a.download="Staff_Attendance_Register.pdf";
+
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+
+  status.innerHTML=
+   '<span class="success">PDF generated and downloaded successfully.</span>';
+
+ }catch(error){
+
+  console.error(error);
+
+  status.innerHTML=
+   '<span class="error">'+escapeHTML(error.message)+'</span>';
+ }
+}
+
+
+/* ==================================
+   WHATSAPP SHARE
+================================== */
+
+async function generateAndSharePDF(){
+
+ const button=document.getElementById("shareButton");
+ const status=document.getElementById("pdfStatus");
+
+ button.disabled=true;
+ button.textContent="PREPARING PDF...";
+
+ try{
+
+  if(records.length===0){
+   throw new Error("Please submit attendance before generating the PDF.");
+  }
+
+  status.textContent="Creating PDF and attaching supporting documents...";
+
+  latestPDF=await createAttendancePDF();
+
+  const file=new File(
+   [latestPDF],
+   "Staff_Attendance_Register.pdf",
+   {type:"application/pdf"}
+  );
+
+  status.textContent="PDF ready. Opening sharing screen...";
+
+  // Android's native share sheet can share the actual PDF file.
+  // The user selects WhatsApp and the destination contact.
+
+  if(navigator.share&&navigator.canShare&&
+     navigator.canShare({files:[file]})){
+
+   await navigator.share({
+    files:[file],
+    title:"Staff Attendance Register",
+    text:"Staff attendance report and supporting documents."
+   });
+
+   status.innerHTML=
+    '<span class="success">Sharing screen opened. Select WhatsApp and send to 084 218 0202.</span>';
+
+  }else{
+
+   // Fallback: download PDF and open the WhatsApp conversation.
+   // The user must attach the downloaded PDF manually.
+
+   const url=URL.createObjectURL(file);
+
+   const a=document.createElement("a");
+   a.href=url;
+   a.download="Staff_Attendance_Register.pdf";
+
+   document.body.appendChild(a);
+   a.click();
+   a.remove();
+
+   setTimeout(()=>URL.revokeObjectURL(url),30000);
+
+   const message=encodeURIComponent(
+    "Good day. Please find the attached Staff Attendance Register PDF and supporting documents."
+   );
+
+   const whatsappURL=
+    "https://wa.me/"+WHATSAPP_NUMBER+"?text="+message;
+
+   window.open(whatsappURL,"_blank");
+
+   status.innerHTML=
+    '<span class="success">PDF downloaded. WhatsApp opened. Please attach Staff_Attendance_Register.pdf and send it to 084 218 0202.</span>';
+  }
+
+ }catch(error){
+
+  console.error(error);
+
+  if(error.name==="AbortError"){
+   status.textContent="Sharing cancelled. Your attendance records remain saved.";
+  }else{
+   status.innerHTML=
+    '<span class="error">'+escapeHTML(error.message)+'</span>';
+  }
+
+ }finally{
+
+  button.disabled=false;
+  button.textContent="GENERATE PDF & SHARE TO WHATSAPP";
+ }
+}
+
+
+/* ==================================
+   CSV EXPORT
 ================================== */
 
 function exportCSV(){
@@ -1123,10 +1538,9 @@ function exportCSV(){
  }
 
  const rows=[
-  ["Staff Name","ID Number","Date","Status","Time","Proof"],
+  ["Staff Name","ID Number","Date","Status","Time","Supporting Document"],
   ...records.map(r=>[
-   r.name,r.id,r.date,r.status,r.time,
-   r.proofName||""
+   r.name,r.id,r.date,r.status,r.time,r.proofName||""
   ])
  ];
 
@@ -1139,8 +1553,8 @@ function exportCSV(){
  });
 
  const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
 
+ const a=document.createElement("a");
  a.href=url;
  a.download="Staff_Attendance_Register.csv";
  a.click();
@@ -1150,7 +1564,7 @@ function exportCSV(){
 
 
 /* ==================================
-   PRINT
+   PRINT REGISTER
 ================================== */
 
 function printRegister(){
