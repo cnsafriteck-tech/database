@@ -5,284 +5,273 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#08734f">
-
 <title>Staff Attendance Register</title>
 
+<!-- Barcode scanner library -->
 <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 
 <style>
+:root {
+    --green: #08734f;
+    --dark: #17272e;
+    --light: #f1f7f3;
+    --white: #ffffff;
+    --grey: #66736c;
+    --border: #dce7df;
+    --red: #c62828;
+}
+
 * {
     box-sizing: border-box;
-    margin: 0;
-    padding: 0;
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background: #f1f5f2;
-    color: #17272e;
-    padding: 15px;
+    margin: 0;
+    padding: 18px;
+    background: var(--light);
+    color: var(--dark);
+    font-family: Arial, Helvetica, sans-serif;
 }
 
 .container {
-    max-width: 750px;
-    margin: 20px auto;
+    max-width: 1050px;
+    margin: 0 auto;
 }
 
 .header {
-    background: #08734f;
+    background: var(--green);
     color: white;
+    padding: 25px 18px;
+    border-radius: 12px;
     text-align: center;
-    padding: 30px 15px;
-    border-radius: 10px 10px 0 0;
+    margin-bottom: 20px;
 }
 
 .header h1 {
-    font-size: 24px;
-    margin-bottom: 9px;
+    margin: 0 0 8px;
+    font-size: 25px;
+}
+
+.header p {
+    margin: 5px 0;
+    font-size: 14px;
 }
 
 .panel {
     background: white;
     padding: 22px;
-    border-radius: 0 0 10px 10px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+    border-radius: 12px;
+    margin-bottom: 18px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
 }
 
-.date-display {
-    text-align: center;
-    color: #666;
-    line-height: 1.8;
-    margin-bottom: 25px;
-    font-size: 14px;
-}
-
-.section-title {
+.panel h2 {
+    margin-top: 0;
     font-size: 19px;
-    margin-bottom: 15px;
 }
 
-.scan-button {
-    width: 100%;
-    background: #08734f;
-    color: white;
+.date-time {
+    text-align: center;
+    margin: 12px 0 20px;
+    font-weight: bold;
+}
+
+button {
     border: none;
-    padding: 20px 12px;
-    border-radius: 8px;
-    font-size: 17px;
+    border-radius: 7px;
+    padding: 14px 18px;
+    font-size: 15px;
     font-weight: bold;
     cursor: pointer;
+    width: 100%;
 }
 
-.scan-button:disabled {
-    background: #777;
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.scan-button,
+.sign-button,
+.print-button {
+    background: var(--green);
+    color: white;
+}
+
+.stop-button {
+    background: var(--dark);
+    color: white;
+    margin-top: 12px;
+}
+
+.clear-button {
+    background: var(--red);
+    color: white;
 }
 
 .camera-area {
     display: none;
     margin-top: 18px;
-    background: #17272e;
-    padding: 12px;
-    border-radius: 9px;
-}
-
-.camera-heading {
-    color: white;
     text-align: center;
-    font-size: 14px;
-    margin-bottom: 12px;
 }
 
-.video-container {
-    width: 100%;
+.camera-area.active {
+    display: block;
+}
+
+.video-frame {
     position: relative;
+    width: 100%;
+    max-width: 600px;
+    margin: 12px auto;
+    background: #000;
+    border-radius: 10px;
     overflow: hidden;
-    border-radius: 7px;
-    background: black;
 }
 
 video {
-    width: 100%;
     display: block;
-    max-height: 400px;
+    width: 100%;
+    min-height: 240px;
     object-fit: cover;
 }
 
-.scan-frame {
+.scan-guide {
     position: absolute;
-    width: 85%;
-    height: 45%;
-    left: 7.5%;
-    top: 27.5%;
-    border: 2px solid #00ff88;
+    top: 50%;
+    left: 7%;
+    width: 86%;
+    height: 95px;
+    transform: translateY(-50%);
+    border: 3px solid #00e676;
     border-radius: 8px;
     pointer-events: none;
+    box-shadow: 0 0 0 1000px rgba(0,0,0,0.18);
 }
 
-.scan-instruction {
-    color: white;
-    text-align: center;
-    padding: 12px 5px;
+.scan-status {
+    color: var(--green);
+    font-weight: bold;
+    margin: 12px 0;
+}
+
+.instruction {
     font-size: 13px;
-    line-height: 1.5;
+    color: var(--grey);
+    line-height: 1.6;
 }
 
-.stop-button {
-    width: 100%;
-    padding: 13px;
-    background: white;
-    color: #17272e;
-    border: none;
-    border-radius: 6px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.id-label {
+label {
     display: block;
-    margin-top: 22px;
-    margin-bottom: 9px;
-    font-size: 15px;
     font-weight: bold;
+    margin: 18px 0 8px;
 }
 
-.id-input {
+input {
     width: 100%;
-    padding: 17px 10px;
-    border: 2px solid #08734f;
+    padding: 15px;
+    border: 1px solid var(--border);
     border-radius: 7px;
-    text-align: center;
-    font-size: 20px;
-    letter-spacing: 2px;
+    font-size: 18px;
+    letter-spacing: 1px;
     outline: none;
 }
 
-.sign-button {
-    width: 100%;
-    padding: 17px;
-    margin-top: 13px;
-    background: #17272e;
-    color: white;
-    border: none;
-    border-radius: 7px;
-    font-size: 17px;
-    font-weight: bold;
-    cursor: pointer;
+input:focus {
+    border-color: var(--green);
 }
 
-.sign-button:hover {
-    background: #08734f;
+.sign-button {
+    margin-top: 14px;
 }
 
 .message {
-    text-align: center;
-    margin-top: 15px;
-    min-height: 20px;
+    display: none;
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 7px;
     font-size: 14px;
-    font-weight: bold;
     line-height: 1.5;
 }
 
-.success {
-    color: #08734f;
+.message.success {
+    display: block;
+    background: #e3f5e9;
+    color: #126237;
 }
 
-.error {
-    color: #c62828;
+.message.error {
+    display: block;
+    background: #ffebee;
+    color: #b71c1c;
+}
+
+.message.info {
+    display: block;
+    background: #e8f2ee;
+    color: var(--green);
 }
 
 .summary {
-    background: #edf6f0;
-    border-left: 5px solid #08734f;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.summary-card {
+    background: var(--light);
     padding: 18px;
-    margin: 28px 0 22px;
-    border-radius: 5px;
+    border-radius: 9px;
+    text-align: center;
 }
 
-.summary p {
-    font-size: 14px;
-    margin-bottom: 7px;
-}
-
-.summary strong {
-    font-size: 30px;
-    color: #08734f;
+.summary-card strong {
+    display: block;
+    color: var(--green);
+    font-size: 25px;
+    margin-top: 7px;
 }
 
 .table-wrap {
-    width: 100%;
     overflow-x: auto;
 }
 
 table {
     width: 100%;
-    min-width: 480px;
     border-collapse: collapse;
+    min-width: 650px;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    font-size: 13px;
 }
 
 th {
-    background: #17272e;
+    background: var(--green);
     color: white;
-    padding: 13px 10px;
-    font-size: 12px;
-    text-align: left;
-}
-
-td {
-    padding: 13px 10px;
-    font-size: 13px;
-    border-bottom: 1px solid #e4ebe6;
-}
-
-.empty {
-    text-align: center;
-    color: #777;
-    padding: 25px;
 }
 
 .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 20px;
-}
-
-.action-button {
-    flex: 1;
-    min-width: 130px;
-    padding: 14px;
-    border: none;
-    border-radius: 6px;
-    font-weight: bold;
-    cursor: pointer;
-    font-size: 14px;
-}
-
-.print-button {
-    background: #08734f;
-    color: white;
-}
-
-.clear-button {
-    background: #17272e;
-    color: white;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 18px;
 }
 
 .footer {
     text-align: center;
-    color: #777;
     font-size: 12px;
-    margin-top: 28px;
-    line-height: 1.7;
+    color: var(--grey);
+    padding: 15px;
 }
 
-@media(max-width: 480px) {
+@media(max-width:600px) {
     body {
-        padding: 8px;
-    }
-
-    .container {
-        margin: 8px auto;
+        padding: 10px;
     }
 
     .panel {
@@ -292,6 +281,10 @@ td {
     .header h1 {
         font-size: 21px;
     }
+
+    .actions {
+        grid-template-columns: 1fr;
+    }
 }
 </style>
 </head>
@@ -300,282 +293,348 @@ td {
 
 <div class="container">
 
-    <div class="header">
+    <header class="header">
         <h1>STAFF ATTENDANCE REGISTER</h1>
-        <p>Scan your ID card to sign attendance</p>
-    </div>
+        <p>Staff Identification and Attendance System</p>
+        <p id="todayDate"></p>
+    </header>
 
-    <div class="panel">
+    <div class="date-time" id="clock"></div>
 
-        <div class="date-display">
-            <div id="currentDate"></div>
-            <div id="currentTime"></div>
-        </div>
+    <section class="panel">
+        <h2>Scan Staff ID Card</h2>
 
-        <h2 class="section-title">ID Card Scanner</h2>
+        <p class="instruction">
+            Click the button below and show the barcode on the back
+            of the staff member's South African ID card to the camera.
+            The scanner will automatically search for the ID number.
+        </p>
 
-        <button
-            type="button"
-            class="scan-button"
-            id="scanButton"
-            onclick="startCamera()">
+        <button class="scan-button" id="startScanButton" onclick="startScanner()">
             SCAN ID CARD WITH CAMERA
         </button>
 
         <div class="camera-area" id="cameraArea">
 
-            <div class="camera-heading">
-                AUTOMATIC ID BARCODE SCANNING
+            <div class="scan-status" id="scanStatus">
+                Camera starting...
             </div>
 
-            <div class="video-container">
-
-                <video
-                    id="video"
-                    autoplay
-                    muted
-                    playsinline>
-                </video>
-
-                <div class="scan-frame"></div>
-
+            <div class="video-frame">
+                <video id="video" autoplay muted playsinline></video>
+                <div class="scan-guide"></div>
             </div>
 
-            <div class="scan-instruction" id="cameraMessage">
-                Position the barcode on the back of your ID card
-                inside the green scanning area.
-            </div>
+            <p class="instruction">
+                Hold the barcode steady inside the green scanning frame.
+                Keep the camera open while it automatically searches.
+            </p>
 
-            <button
-                type="button"
-                class="stop-button"
-                onclick="stopCamera()">
+            <button class="stop-button" onclick="stopScanner()">
                 CLOSE CAMERA
             </button>
 
         </div>
 
-        <form id="attendanceForm">
+        <label for="idNumber">Staff ID Number</label>
 
-            <label class="id-label" for="idNumber">
-                STAFF ID NUMBER
-            </label>
+        <input
+            type="text"
+            id="idNumber"
+            placeholder="ID number will appear automatically"
+            maxlength="13"
+            inputmode="numeric"
+            autocomplete="off"
+        >
 
-            <input
-                type="text"
-                id="idNumber"
-                class="id-input"
-                placeholder="ID number appears automatically"
-                maxlength="13"
-                inputmode="numeric"
-                autocomplete="off"
-                required>
+        <button class="sign-button" id="signButton" onclick="signAttendance()">
+            SIGN ATTENDANCE
+        </button>
 
-            <button type="submit" class="sign-button">
-                SIGN ATTENDANCE
-            </button>
+        <div class="message" id="message"></div>
+    </section>
 
-        </form>
-
-        <div id="message" class="message"></div>
+    <section class="panel">
+        <h2>Attendance Overview</h2>
 
         <div class="summary">
-            <p>Staff Members Signed Today</p>
-            <strong id="totalAttendance">0</strong>
+            <div class="summary-card">
+                Total Signed In
+                <strong id="totalAttendance">0</strong>
+            </div>
+
+            <div class="summary-card">
+                Today's Attendance
+                <strong id="todayAttendance">0</strong>
+            </div>
         </div>
 
-        <h2 class="section-title">
-            Today's Attendance Records
-        </h2>
+        <h2>Attendance Records</h2>
 
         <div class="table-wrap">
-
             <table>
                 <thead>
                     <tr>
-                        <th>NO.</th>
-                        <th>ID NUMBER</th>
-                        <th>DATE</th>
-                        <th>TIME SIGNED</th>
+                        <th>No.</th>
+                        <th>ID Number</th>
+                        <th>Date</th>
+                        <th>Time Signed</th>
+                        <th>Status</th>
                     </tr>
                 </thead>
 
-                <tbody id="attendanceList"></tbody>
+                <tbody id="attendanceTable">
+                    <tr>
+                        <td colspan="5">No attendance records available.</td>
+                    </tr>
+                </tbody>
             </table>
-
         </div>
 
         <div class="actions">
-
-            <button
-                type="button"
-                class="action-button print-button"
-                onclick="printAttendance()">
+            <button class="print-button" onclick="printAttendance()">
                 PRINT ATTENDANCE
             </button>
 
-            <button
-                type="button"
-                class="action-button clear-button"
-                onclick="clearAttendance()">
+            <button class="clear-button" onclick="clearAttendance()">
                 CLEAR RECORDS
             </button>
-
         </div>
+    </section>
 
-        <div class="footer">
-            Staff Attendance Management System
-        </div>
-
+    <div class="footer">
+        Staff Attendance Register
     </div>
+
 </div>
 
-
 <script>
+/* =====================================
+   ATTENDANCE DATABASE
+===================================== */
 
-// ===================================
-// DATABASE
-// ===================================
+const STORAGE_KEY = "staffAttendanceRecords";
 
-let attendance = JSON.parse(
-    localStorage.getItem("staffAttendance") || "[]"
-);
+let attendance = [];
 
-let codeReader = null;
-let cameraControls = null;
-let scanning = false;
-let scanStarting = false;
-
-
-// ===================================
-// DATE
-// ===================================
-
-function getToday() {
-
-    const now = new Date();
-
-    const year = now.getFullYear();
-
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-
-    const day = String(now.getDate()).padStart(2, "0");
-
-    return year + "-" + month + "-" + day;
+try {
+    attendance = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    if (!Array.isArray(attendance)) attendance = [];
+} catch (error) {
+    attendance = [];
 }
 
+let scanner = null;
+let scannerControls = null;
+let cameraRunning = false;
+let lastScannedText = "";
+let lastScanTime = 0;
+let scanLocked = false;
 
-// ===================================
-// CLOCK
-// ===================================
+
+/* =====================================
+   DATE AND CLOCK
+===================================== */
+
+function getToday() {
+    return new Date().toLocaleDateString("en-ZA");
+}
 
 function updateClock() {
-
     const now = new Date();
 
-    document.getElementById("currentDate").textContent =
+    document.getElementById("clock").textContent =
         now.toLocaleDateString("en-ZA", {
             weekday: "long",
             year: "numeric",
             month: "long",
             day: "numeric"
-        });
-
-    document.getElementById("currentTime").textContent =
+        }) + " | " +
         now.toLocaleTimeString("en-ZA");
-}
 
-updateClock();
+    document.getElementById("todayDate").textContent =
+        "Date: " + getToday();
+}
 
 setInterval(updateClock, 1000);
+updateClock();
 
 
-// ===================================
-// MESSAGE
-// ===================================
+/* =====================================
+   SOUND WHEN ID IS SCANNED
+===================================== */
 
-function showMessage(message, type) {
+function playBeep() {
+    try {
+        const AudioContext =
+            window.AudioContext || window.webkitAudioContext;
 
-    const element = document.getElementById("message");
+        if (!AudioContext) return;
 
-    element.textContent = message;
+        const audio = new AudioContext();
 
-    element.className = "message " + type;
+        const oscillator = audio.createOscillator();
+        const gain = audio.createGain();
+
+        oscillator.type = "sine";
+        oscillator.frequency.value = 1100;
+
+        gain.gain.setValueAtTime(0.35, audio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            audio.currentTime + 0.25
+        );
+
+        oscillator.connect(gain);
+        gain.connect(audio.destination);
+
+        oscillator.start();
+        oscillator.stop(audio.currentTime + 0.25);
+
+        oscillator.onended = () => audio.close();
+
+    } catch (error) {
+        console.log("Sound could not play:", error);
+    }
 }
 
 
-// ===================================
-// EXTRACT ID NUMBER
-// ===================================
+/* =====================================
+   EXTRACT SOUTH AFRICAN ID NUMBER
+===================================== */
 
 function extractIDNumber(barcodeText) {
 
     if (!barcodeText) return null;
 
-    const match = barcodeText.match(
-        /(?:^|[^0-9])([0-9]{13})(?![0-9])/
+    const text = String(barcodeText);
+
+    /*
+       First search for a complete 13-digit number.
+       Do not combine unrelated numbers from different fields.
+    */
+
+    const matches = text.match(/(?:^|[^0-9])([0-9]{13})(?![0-9])/g);
+
+    if (matches && matches.length) {
+
+        for (const match of matches) {
+
+            const numberMatch = match.match(/[0-9]{13}/);
+
+            if (numberMatch) {
+                const candidate = numberMatch[0];
+
+                if (isValidSouthAfricanID(candidate)) {
+                    return candidate;
+                }
+            }
+        }
+    }
+
+    /*
+       Also check common labelled barcode fields.
+    */
+
+    const labelled = text.match(
+        /(?:ID\s*(?:NUMBER|NO)?|IDENTITY\s*(?:NUMBER|NO)?|IDENTITYNUMBER)\s*[:#=-]?\s*([0-9]{13})/i
     );
 
-    if (match) return match[1];
-
-    const lines = barcodeText.split(/[\r\n]+/);
-
-    for (const line of lines) {
-
-        const labelled = line.match(
-            /(?:ID|IDENTITY|IDENTITY NUMBER|ID NUMBER)\s*[:=#-]?\s*([0-9]{13})/i
-        );
-
-        if (labelled) return labelled[1];
+    if (labelled && isValidSouthAfricanID(labelled[1])) {
+        return labelled[1];
     }
 
     return null;
 }
 
 
-// ===================================
-// AUTOMATIC CAMERA SCANNER
-// ===================================
+/* =====================================
+   VALIDATE SA ID NUMBER
+===================================== */
 
-async function startCamera() {
+function isValidSouthAfricanID(id) {
 
-    if (scanning || scanStarting) return;
+    if (!/^[0-9]{13}$/.test(id)) return false;
+
+    const year = parseInt(id.substring(0, 2), 10);
+    const month = parseInt(id.substring(2, 4), 10);
+    const day = parseInt(id.substring(4, 6), 10);
+
+    if (month < 1 || month > 12) return false;
+    if (day < 1 || day > 31) return false;
+
+    const currentYear = new Date().getFullYear() % 100;
+    const fullYear = year <= currentYear ? 2000 + year : 1900 + year;
+
+    const date = new Date(fullYear, month - 1, day);
+
+    if (
+        date.getFullYear() !== fullYear ||
+        date.getMonth() !== month - 1 ||
+        date.getDate() !== day
+    ) {
+        return false;
+    }
+
+    // South African ID checksum validation
+    let total = 0;
+
+    for (let i = 0; i < 12; i++) {
+
+        let digit = parseInt(id.charAt(i), 10);
+
+        if (i % 2 === 1) {
+            digit *= 2;
+
+            if (digit > 9) {
+                digit -= 9;
+            }
+        }
+
+        total += digit;
+    }
+
+    const checkDigit = (10 - (total % 10)) % 10;
+
+    return checkDigit === parseInt(id.charAt(12), 10);
+}
+
+
+/* =====================================
+   CAMERA SCANNER
+===================================== */
+
+async function startScanner() {
 
     if (!window.ZXing) {
-
         showMessage(
-            "Scanner library unavailable. Check your internet connection.",
+            "The barcode scanner library could not load. Please check your internet connection and refresh the page.",
             "error"
         );
-
         return;
     }
 
-    if (!navigator.mediaDevices ||
-        !navigator.mediaDevices.getUserMedia) {
-
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         showMessage(
-            "Camera requires an HTTPS website.",
+            "Camera access is not supported by this browser. Please use a supported browser over HTTPS.",
             "error"
         );
-
         return;
     }
 
-    scanStarting = true;
+    stopScanner();
 
-    const button = document.getElementById("scanButton");
+    scanLocked = false;
+    lastScannedText = "";
+    lastScanTime = 0;
 
-    button.disabled = true;
+    document.getElementById("cameraArea").classList.add("active");
+    document.getElementById("scanStatus").textContent =
+        "Opening camera...";
 
-    button.textContent = "STARTING CAMERA...";
+    document.getElementById("startScanButton").disabled = true;
 
-    document.getElementById("cameraArea").style.display = "block";
-
-    document.getElementById("cameraMessage").textContent =
-        "Starting camera. Please allow camera access.";
-
-    showMessage("", "");
+    const video = document.getElementById("video");
 
     try {
 
@@ -586,336 +645,392 @@ async function startCamera() {
             [
                 ZXing.BarcodeFormat.PDF_417,
                 ZXing.BarcodeFormat.CODE_128,
+                ZXing.BarcodeFormat.CODE_39,
                 ZXing.BarcodeFormat.QR_CODE,
                 ZXing.BarcodeFormat.DATA_MATRIX,
                 ZXing.BarcodeFormat.AZTEC,
-                ZXing.BarcodeFormat.CODE_39
+                ZXing.BarcodeFormat.EAN_13
             ]
         );
 
-        hints.set(
-            ZXing.DecodeHintType.TRY_HARDER,
-            true
-        );
+        hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
 
-        codeReader = new ZXing.BrowserMultiFormatReader(hints);
+        scanner = new ZXing.BrowserMultiFormatReader(hints);
 
-        scanning = true;
+        const constraints = {
+            audio: false,
+            video: {
+                facingMode: { ideal: "environment" },
+                width: { ideal: 1920 },
+                height: { ideal: 1080 }
+            }
+        };
 
-        scanStarting = false;
-
-        button.textContent = "CAMERA SCANNING...";
-
-        cameraControls = await codeReader.decodeFromConstraints(
-
-            {
-                audio: false,
-
-                video: {
-                    facingMode: { ideal: "environment" },
-                    width: { ideal: 1920 },
-                    height: { ideal: 1080 }
-                }
-            },
-
-            document.getElementById("video"),
-
+        scannerControls = await scanner.decodeFromConstraints(
+            constraints,
+            video,
             function(result, error) {
 
-                if (!result || !scanning) return;
+                if (!cameraRunning && !video.srcObject) return;
 
-                const barcodeText = result.getText();
+                if (result) {
 
-                const idNumber = extractIDNumber(barcodeText);
+                    const barcodeText = result.getText();
 
-                if (idNumber) {
+                    const now = Date.now();
 
-                    scanning = false;
+                    if (
+                        barcodeText === lastScannedText &&
+                        now - lastScanTime < 1500
+                    ) {
+                        return;
+                    }
 
-                    document.getElementById("idNumber").value =
-                        idNumber;
+                    lastScannedText = barcodeText;
+                    lastScanTime = now;
 
-                    document.getElementById("cameraMessage").textContent =
-                        "ID NUMBER SUCCESSFULLY SCANNED!";
+                    document.getElementById("scanStatus").textContent =
+                        "Barcode detected. Reading ID number...";
 
-                    stopCamera();
+                    const idNumber = extractIDNumber(barcodeText);
 
-                    showMessage(
-                        "ID number automatically inserted. Please sign attendance.",
-                        "success"
-                    );
+                    if (idNumber && !scanLocked) {
 
-                } else {
+                        scanLocked = true;
 
-                    document.getElementById("cameraMessage").textContent =
-                        "Barcode detected, but no 13-digit ID number found. Keep scanning.";
+                        document.getElementById("idNumber").value =
+                            idNumber;
+
+                        playBeep();
+
+                        document.getElementById("scanStatus").textContent =
+                            "ID NUMBER SUCCESSFULLY SCANNED!";
+
+                        showMessage(
+                            "ID number successfully scanned. You can now sign attendance.",
+                            "success"
+                        );
+
+                        stopScanner();
+
+                    } else {
+
+                        document.getElementById("scanStatus").textContent =
+                            "Barcode detected, but no valid 13-digit ID number was found. Keep scanning or reposition the barcode.";
+
+                    }
 
                 }
-            }
 
+            }
         );
+
+        cameraRunning = true;
+
+        document.getElementById("scanStatus").textContent =
+            "SCANNER ACTIVE — SHOW THE ID BARCODE TO THE CAMERA";
+
+        /*
+           Request continuous autofocus where the device supports it.
+        */
+
+        const stream = video.srcObject;
+
+        if (stream && stream.getVideoTracks().length) {
+
+            const track = stream.getVideoTracks()[0];
+
+            try {
+                const capabilities = track.getCapabilities();
+
+                if (
+                    capabilities.focusMode &&
+                    capabilities.focusMode.includes("continuous")
+                ) {
+                    await track.applyConstraints({
+                        advanced: [{ focusMode: "continuous" }]
+                    });
+                }
+            } catch (focusError) {
+                console.log("Continuous autofocus unavailable.");
+            }
+        }
 
     } catch (error) {
 
-        scanning = false;
-        scanStarting = false;
+        console.error("Camera error:", error);
 
-        document.getElementById("cameraArea").style.display = "none";
+        stopScanner();
 
-        button.disabled = false;
-
-        button.textContent = "SCAN ID CARD WITH CAMERA";
-
-        let errorMessage = "Unable to start camera.";
+        let message = "Unable to open the camera.";
 
         if (error.name === "NotAllowedError") {
-            errorMessage = "Camera permission denied. Allow camera access.";
+            message = "Camera permission was denied. Please allow camera access in your browser settings.";
+        } else if (error.name === "NotFoundError") {
+            message = "No camera was found on this device.";
+        } else if (error.name === "NotReadableError") {
+            message = "The camera may already be in use by another application.";
+        } else if (error.name === "OverconstrainedError") {
+            message = "The requested camera settings are not supported by this device.";
         }
 
-        if (error.name === "NotFoundError") {
-            errorMessage = "No camera found on this device.";
-        }
-
-        if (error.name === "NotReadableError") {
-            errorMessage = "Camera is being used by another application.";
-        }
-
-        showMessage(errorMessage, "error");
+        showMessage(message, "error");
     }
 }
 
 
-// ===================================
-// STOP CAMERA
-// ===================================
+/* =====================================
+   STOP CAMERA
+===================================== */
 
-function stopCamera() {
+function stopScanner() {
 
-    scanning = false;
-    scanStarting = false;
+    cameraRunning = false;
 
-    if (cameraControls) {
-        cameraControls.stop();
-        cameraControls = null;
+    if (scannerControls) {
+        try {
+            scannerControls.stop();
+        } catch (error) {
+            console.log(error);
+        }
+
+        scannerControls = null;
     }
 
-    if (codeReader) {
-        codeReader.reset();
-        codeReader = null;
+    if (scanner) {
+        try {
+            scanner.reset();
+        } catch (error) {
+            console.log(error);
+        }
+
+        scanner = null;
     }
 
     const video = document.getElementById("video");
 
     if (video.srcObject) {
-
-        video.srcObject.getTracks().forEach(track => {
-            track.stop();
-        });
-
+        video.srcObject.getTracks().forEach(track => track.stop());
         video.srcObject = null;
     }
 
-    document.getElementById("cameraArea").style.display = "none";
-
-    const button = document.getElementById("scanButton");
-
-    button.disabled = false;
-
-    button.textContent = "SCAN ID CARD WITH CAMERA";
+    document.getElementById("cameraArea").classList.remove("active");
+    document.getElementById("startScanButton").disabled = false;
 }
 
 
-// ===================================
-// SIGN ATTENDANCE
-// ===================================
+/* =====================================
+   MESSAGE DISPLAY
+===================================== */
 
-document.getElementById("attendanceForm")
-.addEventListener("submit", function(event) {
+function showMessage(message, type) {
 
-    event.preventDefault();
+    const box = document.getElementById("message");
 
-    const input = document.getElementById("idNumber");
+    box.textContent = message;
+    box.className = "message " + type;
+}
 
-    const id = input.value.trim();
 
-    if (!/^\d{13}$/.test(id)) {
+/* =====================================
+   SIGN ATTENDANCE
+===================================== */
 
+function signAttendance() {
+
+    const idNumber =
+        document.getElementById("idNumber").value.trim();
+
+    if (!/^[0-9]{13}$/.test(idNumber)) {
         showMessage(
-            "Please scan or enter a valid 13-digit ID number.",
+            "Please scan a valid 13-digit ID number before signing attendance.",
             "error"
         );
-
         return;
     }
 
-    const date = getToday();
-
-    const duplicate = attendance.some(record =>
-        record.id === id && record.date === date
-    );
-
-    if (duplicate) {
-
+    if (!isValidSouthAfricanID(idNumber)) {
         showMessage(
-            "This staff member has already signed today.",
+            "The ID number does not pass the South African ID date and checksum validation.",
             "error"
         );
+        return;
+    }
 
-        input.value = "";
+    const today = getToday();
 
+    const alreadySigned = attendance.some(record =>
+        record.idNumber === idNumber &&
+        record.date === today
+    );
+
+    if (alreadySigned) {
+        showMessage(
+            "This staff member has already signed attendance today.",
+            "error"
+        );
         return;
     }
 
     const now = new Date();
 
-    attendance.push({
+    const record = {
+        idNumber: idNumber,
+        date: today,
+        time: now.toLocaleTimeString("en-ZA"),
+        timestamp: now.getTime(),
+        status: "SIGNED"
+    };
 
-        id: id,
-
-        date: date,
-
-        time: now.toLocaleTimeString("en-ZA")
-
-    });
+    attendance.push(record);
 
     saveAttendance();
 
-    input.value = "";
+    document.getElementById("idNumber").value = "";
 
     showMessage(
-        "ATTENDANCE SUCCESSFULLY SIGNED!",
+        "Attendance successfully signed! The staff member has been registered.",
         "success"
     );
 
+    playBeep();
+
     displayAttendance();
-});
+}
 
 
-// ===================================
-// SAVE ATTENDANCE
-// ===================================
+/* =====================================
+   SAVE RECORDS
+===================================== */
 
 function saveAttendance() {
 
     localStorage.setItem(
-        "staffAttendance",
+        STORAGE_KEY,
         JSON.stringify(attendance)
     );
 }
 
 
-// ===================================
-// DISPLAY ATTENDANCE
-// ===================================
+/* =====================================
+   DISPLAY ATTENDANCE
+===================================== */
 
 function displayAttendance() {
 
-    const records = attendance.filter(
-        record => record.date === getToday()
-    );
+    const table = document.getElementById("attendanceTable");
 
-    const list = document.getElementById("attendanceList");
+    table.innerHTML = "";
 
-    document.getElementById("totalAttendance").textContent =
-        records.length;
+    if (attendance.length === 0) {
 
-    list.innerHTML = "";
-
-    if (records.length === 0) {
-
-        list.innerHTML = `
+        table.innerHTML = `
             <tr>
-                <td colspan="4" class="empty">
-                    No attendance records yet.
-                </td>
+                <td colspan="5">No attendance records available.</td>
             </tr>
         `;
 
-        return;
+    } else {
+
+        attendance.forEach((record, index) => {
+
+            const row = document.createElement("tr");
+
+            const values = [
+                index + 1,
+                record.idNumber,
+                record.date,
+                record.time,
+                record.status
+            ];
+
+            values.forEach(value => {
+                const cell = document.createElement("td");
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            table.appendChild(row);
+        });
     }
 
-    records.forEach((record, index) => {
+    document.getElementById("totalAttendance").textContent =
+        attendance.length;
 
-        const row = document.createElement("tr");
+    const today = getToday();
 
-        [
-            index + 1,
-            record.id,
-            record.date,
-            record.time
-        ].forEach(value => {
+    const todayCount = attendance.filter(record =>
+        record.date === today
+    ).length;
 
-            const cell = document.createElement("td");
-
-            cell.textContent = value;
-
-            row.appendChild(cell);
-        });
-
-        list.appendChild(row);
-    });
+    document.getElementById("todayAttendance").textContent =
+        todayCount;
 }
 
 
-// ===================================
-// PRINT ATTENDANCE DOCUMENT
-// ===================================
+/* =====================================
+   SAFE HTML ESCAPING FOR PRINT
+===================================== */
+
+function escapeHTML(value) {
+
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+
+/* =====================================
+   PRINT ATTENDANCE
+===================================== */
 
 function printAttendance() {
 
-    const date = getToday();
+    const today = getToday();
 
-    const records = attendance.filter(
-        record => record.date === date
+    const records = attendance.filter(record =>
+        record.date === today
     );
 
     if (records.length === 0) {
-
-        alert("There are no attendance records to print today.");
-
+        showMessage(
+            "There are no attendance records for today to print.",
+            "error"
+        );
         return;
     }
 
     const printWindow = window.open("", "_blank");
 
     if (!printWindow) {
-
-        alert("Please allow pop-ups in your browser to print attendance.");
-
+        showMessage(
+            "The print window was blocked. Please allow pop-ups for this website and try again.",
+            "error"
+        );
         return;
     }
 
-    const formattedDate = new Date().toLocaleDateString("en-ZA", {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric"
-    });
-
-    let rows = "";
-
-    records.forEach((record, index) => {
-
-        rows += `
-            <tr>
-                <td>${index + 1}</td>
-                <td>${escapeHTML(record.id)}</td>
-                <td>${escapeHTML(record.date)}</td>
-                <td>${escapeHTML(record.time)}</td>
-                <td class="signature"></td>
-            </tr>
-        `;
-    });
+    const rows = records.map((record, index) => `
+        <tr>
+            <td>${index + 1}</td>
+            <td>${escapeHTML(record.idNumber)}</td>
+            <td>${escapeHTML(record.date)}</td>
+            <td>${escapeHTML(record.time)}</td>
+            <td>Signed</td>
+            <td></td>
+        </tr>
+    `).join("");
 
     printWindow.document.write(`
         <!DOCTYPE html>
         <html>
         <head>
-            <meta charset="UTF-8">
             <title>Staff Attendance Register</title>
-
             <style>
-
                 body {
                     font-family: Arial, sans-serif;
                     padding: 25px;
@@ -924,30 +1039,11 @@ function printAttendance() {
 
                 h1 {
                     text-align: center;
-                    color: #08734f;
-                    font-size: 23px;
-                    margin-bottom: 8px;
-                }
-
-                .subtitle {
-                    text-align: center;
-                    margin-bottom: 25px;
-                    font-size: 13px;
+                    font-size: 22px;
                 }
 
                 .details {
-                    display: flex;
-                    justify-content: space-between;
-                    margin-bottom: 20px;
-                    font-size: 13px;
-                }
-
-                .total {
-                    background: #edf6f0;
-                    border: 1px solid #08734f;
-                    padding: 12px;
-                    margin-bottom: 20px;
-                    font-weight: bold;
+                    margin: 25px 0;
                 }
 
                 table {
@@ -955,42 +1051,32 @@ function printAttendance() {
                     border-collapse: collapse;
                 }
 
-                th {
-                    background: #08734f;
-                    color: white;
-                    padding: 12px 7px;
-                    font-size: 11px;
+                th, td {
+                    border: 1px solid #333;
+                    padding: 10px;
                     text-align: left;
-                }
-
-                td {
-                    border: 1px solid #999;
-                    padding: 13px 7px;
-                    font-size: 11px;
-                }
-
-                .signature {
-                    width: 23%;
-                }
-
-                .footer {
-                    margin-top: 40px;
-                    display: flex;
-                    justify-content: space-between;
                     font-size: 12px;
                 }
 
-                @page {
-                    size: A4 portrait;
-                    margin: 15mm;
+                th {
+                    background: #e5eee8;
+                }
+
+                .signature {
+                    margin-top: 60px;
+                    display: flex;
+                    justify-content: space-between;
+                }
+
+                .signature div {
+                    width: 40%;
+                    border-top: 1px solid #333;
+                    padding-top: 8px;
                 }
 
                 @media print {
-                    body {
-                        padding: 0;
-                    }
+                    body { padding: 0; }
                 }
-
             </style>
         </head>
 
@@ -998,49 +1084,37 @@ function printAttendance() {
 
             <h1>STAFF ATTENDANCE REGISTER</h1>
 
-            <div class="subtitle">
-                Official Daily Staff Attendance Report
-            </div>
-
             <div class="details">
-                <div><strong>Date:</strong> ${formattedDate}</div>
-                <div><strong>Register:</strong> Staff Attendance</div>
-            </div>
-
-            <div class="total">
-                TOTAL STAFF SIGNED: ${records.length}
+                <strong>Date:</strong> ${escapeHTML(today)}<br>
+                <strong>Total Staff Signed:</strong> ${records.length}
             </div>
 
             <table>
-
                 <thead>
                     <tr>
-                        <th>NO.</th>
-                        <th>ID NUMBER</th>
-                        <th>DATE</th>
-                        <th>TIME SIGNED</th>
-                        <th>SIGNATURE</th>
+                        <th>No.</th>
+                        <th>ID Number</th>
+                        <th>Date</th>
+                        <th>Time Signed</th>
+                        <th>Status</th>
+                        <th>Signature</th>
                     </tr>
                 </thead>
 
                 <tbody>
                     ${rows}
                 </tbody>
-
             </table>
 
-            <div class="footer">
-                <div>Administrator: __________________</div>
-                <div>Signature: __________________</div>
+            <div class="signature">
+                <div>Administrator Signature</div>
+                <div>Manager Signature</div>
             </div>
 
             <script>
                 window.onload = function() {
+                    window.focus();
                     window.print();
-                };
-
-                window.onafterprint = function() {
-                    window.close();
                 };
             <\/script>
 
@@ -1052,71 +1126,54 @@ function printAttendance() {
 }
 
 
-// ===================================
-// HTML ESCAPING
-// ===================================
-
-function escapeHTML(value) {
-
-    return String(value).replace(/[&<>"']/g, function(char) {
-
-        const entities = {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        };
-
-        return entities[char];
-
-    });
-}
-
-
-// ===================================
-// CLEAR ATTENDANCE
-// ===================================
+/* =====================================
+   CLEAR ATTENDANCE
+===================================== */
 
 function clearAttendance() {
 
     const password = prompt(
-        "Enter administrator password:"
+        "Enter administrator password to clear all attendance records:"
     );
 
+    if (password === null) return;
+
+    /*
+       DEMONSTRATION PASSWORD ONLY.
+       Replace with secure administrator authentication
+       before using this system in production.
+    */
+
     if (password !== "Admin123") {
-
         alert("Incorrect administrator password.");
-
         return;
     }
 
-    if (!confirm("Are you sure you want to delete ALL attendance records?")) {
-        return;
-    }
+    const confirmation = confirm(
+        "Are you sure you want to permanently clear all attendance records on this device?"
+    );
+
+    if (!confirmation) return;
 
     attendance = [];
 
-    localStorage.removeItem("staffAttendance");
-
+    saveAttendance();
     displayAttendance();
 
     showMessage(
-        "Attendance records cleared.",
+        "Attendance records have been cleared.",
         "success"
     );
 }
 
 
-// ===================================
-// INITIALIZE SYSTEM
-// ===================================
+/* =====================================
+   INITIALISE WEBSITE
+===================================== */
 
 displayAttendance();
 
-window.addEventListener("beforeunload", function() {
-    stopCamera();
-});
+window.addEventListener("beforeunload", stopScanner);
 
 </script>
 
