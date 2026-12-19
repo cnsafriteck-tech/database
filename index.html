@@ -3,232 +3,151 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Staff Attendance Register</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Afriteck Staff Attendance Register</title>
 
-<!-- Barcode scanning -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
 
-<!-- PDF creation -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
-
-<!-- PDF document merging -->
-<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-
 <style>
-:root{
- --green:#087a45;
- --dark:#075631;
- --black:#17231d;
- --light:#f2f7f3;
+:root {
+ --green:#08734f;
+ --bright:#008c45;
+ --black:#17272e;
  --white:#fff;
- --grey:#66736b;
- --border:#dce7df;
- --red:#c62828;
+ --bg:#f1f7f3;
+ --border:#dce8df;
+ --grey:#68746d;
 }
-*{box-sizing:border-box}
-body{
+* {box-sizing:border-box}
+body {
  margin:0;
- font-family:Arial,sans-serif;
- background:var(--light);
+ font-family:Arial,Roboto,sans-serif;
+ background:var(--bg);
  color:var(--black);
 }
-header{
+header {
  background:var(--green);
  color:white;
- padding:23px 12px;
+ padding:20px;
  text-align:center;
 }
-header h1{margin:0;font-size:23px}
-header p{font-size:13px;margin-bottom:0}
-.container{max-width:900px;margin:20px auto;padding:12px}
-.card{
+header h1 {margin:0;font-size:23px}
+header p {margin:7px 0 0;font-size:13px}
+.container {
+ max-width:950px;
+ margin:22px auto;
+ padding:15px;
+}
+.card {
  background:white;
  border:1px solid var(--border);
  border-radius:12px;
- padding:19px;
- margin-bottom:17px;
+ padding:20px;
+ margin-bottom:18px;
  box-shadow:0 3px 12px #00000008;
 }
-h2{font-size:19px;margin:0 0 15px}
-label{
+h2 {font-size:19px;margin-top:0;color:var(--green)}
+label {
  display:block;
- font-weight:bold;
  font-size:13px;
- margin:13px 0 7px;
+ font-weight:bold;
+ margin:13px 0 6px;
 }
-input,select{
+input,select,textarea {
  width:100%;
- padding:13px;
+ padding:12px;
  border:1px solid #ccd8cf;
  border-radius:7px;
  font-size:15px;
  background:white;
 }
-button{
+button {
  border:0;
- padding:13px 16px;
- border-radius:7px;
- font-weight:bold;
- font-size:14px;
- cursor:pointer;
-}
-button:disabled{opacity:.5;cursor:not-allowed}
-.green{background:var(--green);color:white}
-.black{background:var(--black);color:white}
-.grey{background:#e9efeb;color:var(--black)}
-.red{background:#b3261e;color:white}
-.full{width:100%;margin-top:12px}
-.scan-button{
  background:var(--green);
  color:white;
- width:100%;
- padding:17px;
- font-size:17px;
- margin-top:12px;
+ padding:12px 17px;
+ border-radius:7px;
+ font-weight:bold;
+ cursor:pointer;
+ margin:5px 3px 5px 0;
 }
-#scannerArea{
- display:none;
- background:#101b14;
- color:white;
- border-radius:10px;
- padding:14px;
- margin-top:15px;
+button:hover {background:#055b3e}
+button.secondary {background:#34434a}
+button.danger {background:#b52d2d}
+button:disabled {opacity:.5;cursor:not-allowed}
+.grid {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
 }
-.video-wrap{
- position:relative;
- width:100%;
- overflow:hidden;
- border-radius:8px;
- background:black;
-}
-#video{
- display:block;
- width:100%;
- height:290px;
- object-fit:cover;
-}
-.scan-frame{
- position:absolute;
- width:90%;
- height:105px;
- left:5%;
- top:50%;
- transform:translateY(-50%);
- border:3px solid #37ed87;
- border-radius:9px;
- pointer-events:none;
- box-shadow:0 0 0 999px #00000035;
-}
-.camera-message{
- text-align:center;
- padding:10px;
- font-size:13px;
-}
-#scanResult{text-align:center;padding:8px;font-weight:bold}
-.notice{
+.actions {margin-top:15px}
+.status {
  padding:12px;
  background:#edf7ef;
  border-radius:7px;
+ margin:12px 0;
  font-size:13px;
- margin-top:12px;
 }
-.success{color:var(--green);font-weight:bold}
-.error{color:var(--red);font-weight:bold}
-.checkbox{
- display:flex;
- gap:10px;
- align-items:center;
- margin-top:15px;
-}
-.checkbox input{width:20px;height:20px}
-#signature{
- display:block;
+#video {
  width:100%;
- height:160px;
- border:2px dashed #aebeb2;
+ max-height:320px;
+ background:#111;
  border-radius:8px;
- background:white;
+ display:none;
+}
+canvas {
+ width:100%;
+ height:130px;
+ border:1px solid #ccd8cf;
+ border-radius:7px;
  touch-action:none;
 }
-.stats{
+.stats {
  display:grid;
- grid-template-columns:repeat(4,1fr);
- gap:9px;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;
 }
-.stat{
- background:#eef7f0;
- padding:14px 5px;
+.stat {
+ background:#edf7ef;
+ padding:15px;
  text-align:center;
- border-radius:9px;
+ border-radius:8px;
 }
-.stat strong{
+.stat strong {
  display:block;
  font-size:23px;
  color:var(--green);
+ margin-top:7px;
 }
-.stat span{font-size:11px}
-.table-wrap{overflow-x:auto}
-table{
- width:100%;
- border-collapse:collapse;
- font-size:12px;
- min-width:650px;
-}
-th,td{
- padding:11px 8px;
+table {width:100%;border-collapse:collapse;font-size:13px}
+th,td {
+ padding:10px;
  border-bottom:1px solid var(--border);
  text-align:left;
 }
-th{background:#eaf3ec}
-.status-present{color:var(--green);font-weight:bold}
-.status-sick{color:#b87900;font-weight:bold}
-.status-absent{color:var(--red);font-weight:bold}
-.file-box{
- background:#f3f7f4;
+th {background:#edf7ef}
+.table-wrap {overflow-x:auto}
+.small {font-size:12px;color:var(--grey)}
+.hidden {display:none}
+#message {
  padding:12px;
- border-radius:8px;
- margin-top:12px;
+ border-radius:7px;
+ margin-top:10px;
+ display:none;
 }
-.hidden{display:none!important}
-.action-buttons{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:10px;
- margin-top:12px;
-}
-.action-buttons button{width:100%}
-#pdfStatus{
- font-size:13px;
- margin-top:12px;
- line-height:1.6;
-}
-.whatsapp-info{
- background:#edf7ef;
- padding:13px;
- border-radius:8px;
- margin-top:12px;
-}
-.whatsapp-number{
- font-size:21px;
- font-weight:bold;
- color:var(--green);
-}
-footer{
+.success {background:#e3f5e8;color:#075c32}
+.error {background:#ffeded;color:#a00000}
+footer {
  text-align:center;
  padding:20px;
  color:var(--grey);
  font-size:12px;
 }
-@media(max-width:550px){
- .stats{grid-template-columns:repeat(2,1fr)}
- .card{padding:15px}
-}
-@media print{
- header,.no-print,footer{display:none!important}
- body{background:white}
- .container{max-width:none;margin:0}
- .card{box-shadow:none;border:0}
+@media(max-width:600px) {
+ .grid {grid-template-columns:1fr}
+ .stats {grid-template-columns:1fr 1fr}
+ .container {padding:10px}
 }
 </style>
 </head>
@@ -236,1356 +155,638 @@ footer{
 <body>
 
 <header>
- <h1>STAFF ATTENDANCE REGISTER</h1>
- <p>Staff Identification & Attendance Management</p>
+ <h1>AFRITECK STAFF ATTENDANCE REGISTER</h1>
+ <p>Staff Identification and Daily Attendance Management</p>
 </header>
 
 <div class="container">
 
-<!-- STAFF DETAILS -->
+<div class="card">
+ <h2>Attendance Dashboard</h2>
+ <div class="stats">
+  <div class="stat">Present<strong id="presentCount">0</strong></div>
+  <div class="stat">Sick<strong id="sickCount">0</strong></div>
+  <div class="stat">Absent<strong id="absentCount">0</strong></div>
+ </div>
+</div>
 
 <div class="card">
-<h2>Staff Attendance Details</h2>
+ <h2>1. Staff Identification</h2>
 
-<label>South African ID Number</label>
-<input id="staffId" maxlength="13" inputmode="numeric"
- placeholder="Scan or enter 13-digit ID number">
+ <label>South African ID Number</label>
+ <input id="idNumber" name="idNumber" maxlength="13"
+ placeholder="Scan or enter 13-digit ID number"
+ inputmode="numeric">
 
-<button class="scan-button no-print" onclick="openCamera()">
- OPEN ID SCANNER
-</button>
+ <div class="actions">
+  <button type="button" onclick="openScanner()">OPEN ID SCANNER</button>
+  <button type="button" class="secondary" onclick="stopScanner()">CLOSE SCANNER</button>
+ </div>
 
-<!-- CAMERA -->
+ <video id="video" autoplay playsinline></video>
 
-<div id="scannerArea">
+ <div id="scanStatus" class="status">
+  Scanner is ready.
+ </div>
 
- <p style="text-align:center;font-weight:bold">
-  POSITION ID BARCODE INSIDE THE GREEN FRAME
+ <div class="grid">
+  <div>
+   <label>Staff Full Name</label>
+   <input id="staffName" placeholder="Enter full name">
+  </div>
+  <div>
+   <label>Department</label>
+   <input id="department" placeholder="Enter department">
+  </div>
+ </div>
+</div>
+
+<div class="card">
+ <h2>2. Attendance Information</h2>
+
+ <div class="grid">
+  <div>
+   <label>Attendance Date</label>
+   <input type="date" id="attendanceDate">
+  </div>
+  <div>
+   <label>Attendance Status</label>
+   <select id="attendanceStatus" onchange="toggleSick()">
+    <option value="Present">Present</option>
+    <option value="Sick">Sick</option>
+    <option value="Absent">Absent</option>
+   </select>
+  </div>
+ </div>
+
+ <label>Additional Notes</label>
+ <textarea id="notes" rows="3"
+ placeholder="Enter any additional information"></textarea>
+</div>
+
+<div class="card hidden" id="sickSection">
+ <h2>3. Sick Leave Supporting Document</h2>
+
+ <p class="small">
+ Upload a doctor's letter or capture a picture of the document using your phone.
  </p>
 
- <div class="video-wrap">
-  <video id="video" autoplay muted playsinline></video>
-  <div class="scan-frame"></div>
- </div>
+ <label>Upload Document (PDF or Image)</label>
+ <input type="file" id="documentUpload"
+ name="documentUpload"
+ accept=".pdf,.jpg,.jpeg,.png,.webp">
 
- <div id="cameraMessage" class="camera-message">
-  Camera ready.
- </div>
+ <label>Capture Document Using Phone Camera</label>
+ <input type="file" id="cameraUpload"
+ name="cameraUpload"
+ accept="image/*"
+ capture="environment">
 
- <button class="green full" id="scanButton"
- onclick="startBarcodeScan()">
- SCAN BARCODE
- </button>
-
- <div id="scanResult"></div>
-
- <button class="red full" onclick="closeCamera()">
- CLOSE CAMERA
- </button>
-
-</div>
-
-<div id="staffMessage" class="notice">
- Open the camera and press SCAN BARCODE.
-</div>
-
-<label>Staff Full Name</label>
-<input id="staffName" placeholder="Enter full name">
-
-<label>Attendance Date</label>
-<input type="date" id="attendanceDate">
-
-<label>Attendance Status</label>
-<select id="attendanceStatus" onchange="statusChanged()">
- <option value="Present">Present</option>
- <option value="Sick">Sick</option>
- <option value="Absent">Absent</option>
-</select>
-
-<!-- SICK LEAVE -->
-
-<div id="sickSection" class="hidden file-box">
-
- <strong>SICK LEAVE DOCUMENT</strong>
-
- <p style="font-size:13px">
- Upload the doctor's letter or medical certificate.
- It will be included in the attendance PDF.
+ <p class="small">
+ You can upload a PDF or image. You can also take a picture directly using your phone.
  </p>
 
- <label>Doctor's Letter / Medical Proof</label>
-
- <input type="file" id="doctorLetter"
- accept=".pdf,image/jpeg,image/png,image/webp">
-
- <div id="filePreview"></div>
-
+ <div id="fileStatus" class="status">
+  No document selected.
+ </div>
 </div>
-
-<div id="absentSection" class="hidden notice">
- Staff member will be recorded as absent.
-</div>
-
-<label>Attendance Time</label>
-<input id="attendanceTime" readonly>
-
-<div class="checkbox">
- <input type="checkbox" id="confirm">
- <label for="confirm" style="margin:0">
-  I confirm that the information is correct.
- </label>
-</div>
-
-</div>
-
-
-<!-- SIGNATURE -->
-
-<div class="card" id="signatureSection">
-
-<h2>Staff Signature</h2>
-
-<p style="font-size:13px">
- Sign below when marking attendance as Present.
-</p>
-
-<canvas id="signature"></canvas>
-
-<button class="grey no-print" onclick="clearSignature()">
- CLEAR SIGNATURE
-</button>
-
-<button class="green full no-print" onclick="submitAttendance()">
- SUBMIT ATTENDANCE
-</button>
-
-<div id="resultMessage"></div>
-
-</div>
-
-
-<!-- PDF AND WHATSAPP -->
 
 <div class="card">
+ <h2>4. Staff Signature</h2>
 
-<h2>Attendance PDF & WhatsApp Submission</h2>
+ <p class="small">Please sign inside the box below.</p>
 
-<p style="font-size:13px;color:#66736b">
- Generate a PDF containing the attendance details,
- staff signature and supporting sick-leave documents.
- Share the PDF through WhatsApp.
-</p>
+ <canvas id="signature"></canvas>
 
-<div class="whatsapp-info">
- <strong>OFFICIAL ATTENDANCE WHATSAPP NUMBER</strong>
- <div class="whatsapp-number">084 218 0202</div>
- <small>International format: +27 84 218 0202</small>
+ <div>
+  <button type="button" class="secondary" onclick="clearSignature()">
+   CLEAR SIGNATURE
+  </button>
+ </div>
 </div>
-
-<button class="green full" id="shareButton"
- onclick="generateAndSharePDF()">
- GENERATE PDF & SHARE TO WHATSAPP
-</button>
-
-<button class="black full" onclick="downloadPDF()">
- DOWNLOAD ATTENDANCE PDF
-</button>
-
-<div id="pdfStatus"></div>
-
-</div>
-
-
-<!-- DASHBOARD -->
 
 <div class="card">
+ <h2>5. Submit Attendance</h2>
 
-<h2>Attendance Dashboard</h2>
-
-<div class="stats">
-
- <div class="stat">
-  <strong id="totalToday">0</strong>
-  <span>Present Today</span>
+ <div class="status">
+  <strong>Email destination:</strong><br>
+  bs.afriteck@gmail.com
+  <br><br>
+  Your attendance information and selected supporting documents
+  will be sent together.
  </div>
 
- <div class="stat">
-  <strong id="totalSick">0</strong>
-  <span>Sick Records</span>
- </div>
+ <button id="submitButton" type="button" onclick="submitAttendance()">
+  SUBMIT ATTENDANCE
+ </button>
 
- <div class="stat">
-  <strong id="totalAbsent">0</strong>
-  <span>Absent Records</span>
- </div>
-
- <div class="stat">
-  <strong id="totalAll">0</strong>
-  <span>Total Records</span>
- </div>
-
+ <div id="message"></div>
 </div>
-</div>
-
-
-<!-- HISTORY -->
 
 <div class="card">
+ <h2>6. Attendance History</h2>
 
-<h2>Attendance History</h2>
+ <div class="actions">
+  <button type="button" onclick="printHistory()">PRINT REGISTER</button>
+  <button type="button" onclick="exportCSV()">EXPORT CSV</button>
+ </div>
 
-<div class="no-print action-buttons">
- <button class="green" onclick="printRegister()">PRINT REGISTER</button>
- <button class="black" onclick="exportCSV()">EXPORT CSV</button>
-</div>
-
-<br>
-
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
- <th>No.</th>
- <th>Staff Name</th>
- <th>ID Number</th>
- <th>Date</th>
- <th>Status</th>
- <th>Time</th>
- <th>Proof</th>
-</tr>
-</thead>
-
-<tbody id="attendanceList"></tbody>
-</table>
-</div>
-
+ <div class="table-wrap">
+  <table>
+   <thead>
+    <tr>
+     <th>Date</th>
+     <th>ID Number</th>
+     <th>Staff Name</th>
+     <th>Department</th>
+     <th>Status</th>
+    </tr>
+   </thead>
+   <tbody id="historyBody"></tbody>
+  </table>
+ </div>
 </div>
 
 </div>
 
 <footer>
- STAFF ATTENDANCE REGISTER
- <br>Attendance Management System
+ Afriteck Staff Attendance Management System
 </footer>
-
 
 <script>
 
-/* ==================================
-   SETTINGS AND DATABASE
-================================== */
+// ============================================
+// EMAILJS CONFIGURATION
+// ============================================
 
-// WhatsApp number in international format.
-// South African 084 becomes 2784.
+// Replace these three values with your EmailJS details.
 
-const WHATSAPP_NUMBER = "27842180202";
+const EMAILJS_PUBLIC_KEY = "YOUR_PUBLIC_KEY";
+const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
+const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
 
-let records = JSON.parse(
- localStorage.getItem("staffAttendance") || "[]"
-);
+const RECEIVING_EMAIL = "bs.afriteck@gmail.com";
 
-let cameraStream = null;
-let cameraReady = false;
-let scanning = false;
-let codeReader = null;
-
-let hasSignature = false;
-let selectedFile = null;
-let selectedFileName = "";
-
-let latestPDF = null;
-
-
-/* ==================================
-   DATE AND TIME
-================================== */
-
-function localDate(){
- const d = new Date();
- const offset = d.getTimezoneOffset();
-
- return new Date(d.getTime()-offset*60000)
- .toISOString().slice(0,10);
-}
-
-function updateTime(){
- document.getElementById("attendanceTime").value =
- new Date().toLocaleTimeString("en-ZA");
-}
-
-document.getElementById("attendanceDate").value = localDate();
-
-updateTime();
-setInterval(updateTime,1000);
-
-
-/* ==================================
-   SOUND
-================================== */
-
-function playBeep(){
-
- try{
-  const AudioContext =
-   window.AudioContext || window.webkitAudioContext;
-
-  const audio = new AudioContext();
-  const oscillator = audio.createOscillator();
-  const gain = audio.createGain();
-
-  oscillator.connect(gain);
-  gain.connect(audio.destination);
-
-  oscillator.type = "sine";
-  oscillator.frequency.value = 1250;
-
-  gain.gain.setValueAtTime(.35,audio.currentTime);
-
-  gain.gain.exponentialRampToValueAtTime(
-   .001,audio.currentTime+.22
-  );
-
-  oscillator.start();
-  oscillator.stop(audio.currentTime+.22);
-
-  setTimeout(()=>audio.close(),500);
-
- }catch(e){
-  console.log(e);
- }
-}
-
-
-/* ==================================
-   SOUTH AFRICAN ID VALIDATION
-================================== */
-
-function validSAID(id){
-
- if(!/^\d{13}$/.test(id)) return false;
-
- const month = Number(id.substring(2,4));
- const day = Number(id.substring(4,6));
-
- if(month<1 || month>12 || day<1 || day>31)
-  return false;
-
- let sum=0;
- let alternate=false;
-
- for(let i=id.length-1;i>=0;i--){
-
-  let n=Number(id[i]);
-
-  if(alternate){
-   n*=2;
-   if(n>9)n-=9;
-  }
-
-  sum+=n;
-  alternate=!alternate;
- }
-
- return sum%10===0;
-}
-
-
-/* ==================================
-   EXTRACT ID FROM BARCODE
-================================== */
-
-function extractID(text){
-
- if(!text)return null;
-
- // Look for a continuous 13-digit ID number.
-
- const matches=text.match(/\d{13}/g)||[];
-
- for(const candidate of matches){
-  if(validSAID(candidate))return candidate;
- }
-
- // Also handle data containing spaces and separators.
-
- const digits=text.replace(/\D/g,"");
-
- if(digits.length>=13){
-
-  for(let i=0;i<=digits.length-13;i++){
-
-   const candidate=digits.substring(i,i+13);
-
-   if(validSAID(candidate))return candidate;
-  }
- }
-
- return null;
-}
-
-
-/* ==================================
-   OPEN CAMERA
-================================== */
-
-async function openCamera(){
-
- closeCamera();
-
- document.getElementById("scannerArea").style.display="block";
-
- const message=document.getElementById("cameraMessage");
-
- message.textContent="Requesting camera permission...";
-
- try{
-
-  if(!navigator.mediaDevices ||
-     !navigator.mediaDevices.getUserMedia){
-
-   throw new Error("Camera requires HTTPS.");
-  }
-
-  cameraStream=await navigator.mediaDevices.getUserMedia({
-   audio:false,
-   video:{
-    facingMode:{ideal:"environment"},
-    width:{ideal:1920},
-    height:{ideal:1080}
-   }
-  });
-
-  const video=document.getElementById("video");
-
-  video.srcObject=cameraStream;
-
-  await video.play();
-
-  cameraReady=true;
-
-  message.textContent=
-   "Camera ready. Position the barcode inside the green frame and press SCAN BARCODE.";
-
- }catch(error){
-
-  console.error(error);
-
-  message.textContent=
-   "Camera could not open. Allow camera permission and use HTTPS.";
-
-  cameraReady=false;
- }
-}
-
-
-/* ==================================
-   START BARCODE SCAN
-================================== */
-
-function startBarcodeScan(){
-
- if(!cameraReady){
-  alert("Please open the camera first.");
-  return;
- }
-
- if(!window.ZXing){
-  alert("Barcode scanner library failed to load. Check your internet connection.");
-  return;
- }
-
- if(scanning)return;
-
- scanning=true;
-
- const button=document.getElementById("scanButton");
- const message=document.getElementById("cameraMessage");
- const resultBox=document.getElementById("scanResult");
- const video=document.getElementById("video");
-
- button.disabled=true;
- button.textContent="SCANNING...";
- resultBox.textContent="";
-
- message.textContent=
-  "Reading barcode... Hold your ID steady.";
-
- const formats=[
-  ZXing.BarcodeFormat.PDF_417,
-  ZXing.BarcodeFormat.QR_CODE,
-  ZXing.BarcodeFormat.CODE_128,
-  ZXing.BarcodeFormat.CODE_39,
-  ZXing.BarcodeFormat.DATA_MATRIX
- ];
-
- const hints=new Map();
-
- hints.set(
-  ZXing.DecodeHintType.POSSIBLE_FORMATS,
-  formats
- );
-
- hints.set(
-  ZXing.DecodeHintType.TRY_HARDER,
-  true
- );
-
- try{
-
-  codeReader=new ZXing.BrowserMultiFormatReader(hints);
-
-  // Keep reading the camera continuously.
-  // The user starts this process by clicking SCAN BARCODE.
-
-  codeReader.decodeFromVideoElement(
-   video,
-   (result,error)=>{
-
-    if(!scanning || !result)return;
-
-    const raw=result.getText();
-
-    const id=extractID(raw);
-
-    if(id){
-     successfulScan(id);
-    }else{
-     message.textContent=
-      "Barcode detected, but no valid 13-digit ID found. Keep the barcode steady.";
-    }
-
-   }
-  );
-
- }catch(error){
-
-  console.error(error);
-
-  message.textContent=
-   "Unable to start barcode reader. Please try again.";
-
-  scanning=false;
-  button.disabled=false;
-  button.textContent="SCAN BARCODE";
- }
-}
-
-
-/* ==================================
-   SUCCESSFUL SCAN
-================================== */
-
-function successfulScan(id){
-
- if(!scanning)return;
-
- scanning=false;
-
- document.getElementById("staffId").value=id;
-
- document.getElementById("staffMessage").innerHTML=
-  '<span class="success">ID NUMBER SUCCESSFULLY READ AND INSERTED!</span>';
-
- document.getElementById("scanResult").innerHTML=
-  '<span style="color:#64ed99">SUCCESSFUL SCAN - TIT!</span>';
-
- document.getElementById("cameraMessage").textContent=
-  "ID barcode successfully read.";
-
- document.getElementById("scanButton").disabled=false;
- document.getElementById("scanButton").textContent="SCAN BARCODE";
-
- playBeep();
-
- closeCamera();
-
- document.getElementById("staffName").focus();
-}
-
-
-/* ==================================
-   CLOSE CAMERA
-================================== */
-
-function closeCamera(){
-
- scanning=false;
- cameraReady=false;
-
- if(codeReader){
-  try{
-   codeReader.reset();
-  }catch(e){}
-  codeReader=null;
- }
-
- if(cameraStream){
-  cameraStream.getTracks().forEach(track=>track.stop());
-  cameraStream=null;
- }
-
- document.getElementById("video").srcObject=null;
-
- document.getElementById("scanButton").disabled=false;
- document.getElementById("scanButton").textContent="SCAN BARCODE";
-
- document.getElementById("scannerArea").style.display="none";
-}
-
-
-/* ==================================
-   MANUAL ID ENTRY
-================================== */
-
-document.getElementById("staffId")
-.addEventListener("input",function(){
-
- this.value=this.value.replace(/\D/g,"").slice(0,13);
-
- if(this.value.length===13){
-
-  document.getElementById("staffMessage").innerHTML=
-   validSAID(this.value)
-   ? '<span class="success">Valid ID number format.</span>'
-   : '<span class="error">Invalid ID number. Please check.</span>';
- }
+emailjs.init({
+ publicKey: EMAILJS_PUBLIC_KEY
 });
 
+// ============================================
+// INITIAL SETTINGS
+// ============================================
 
-/* ==================================
-   ATTENDANCE STATUS
-================================== */
+document.getElementById("attendanceDate").value =
+ new Date().toISOString().split("T")[0];
 
-function statusChanged(){
+let attendanceHistory =
+ JSON.parse(localStorage.getItem("afriteckAttendance") || "[]");
 
- const status=document.getElementById("attendanceStatus").value;
+let signatureCanvas = document.getElementById("signature");
+let ctx = signatureCanvas.getContext("2d");
+let drawing = false;
+let signatureUsed = false;
 
- document.getElementById("sickSection")
- .classList.toggle("hidden",status!=="Sick");
+function resizeSignature() {
+ const rect = signatureCanvas.getBoundingClientRect();
+ const oldImage = signatureCanvas.toDataURL();
 
- document.getElementById("absentSection")
- .classList.toggle("hidden",status!=="Absent");
+ signatureCanvas.width = rect.width * devicePixelRatio;
+ signatureCanvas.height = 130 * devicePixelRatio;
 
- document.getElementById("signatureSection")
- .classList.toggle("hidden",status!=="Present");
+ ctx.scale(devicePixelRatio,devicePixelRatio);
+ ctx.lineWidth = 2;
+ ctx.lineCap = "round";
+ ctx.strokeStyle = "#08734f";
 
- document.getElementById("doctorLetter").required=
- status==="Sick";
+ const image = new Image();
+ image.onload = () => {
+  if(signatureUsed) ctx.drawImage(image,0,0,rect.width,130);
+ };
+ image.src = oldImage;
 }
 
+resizeSignature();
 
-/* ==================================
-   DOCTOR LETTER UPLOAD
-================================== */
-
-document.getElementById("doctorLetter")
-.addEventListener("change",function(){
-
- const file=this.files[0];
-
- if(!file)return;
-
- if(file.size>5*1024*1024){
-  alert("Maximum document size is 5MB.");
-  this.value="";
-  selectedFile=null;
-  return;
- }
-
- const valid=
-  file.type==="application/pdf" ||
-  file.type==="image/jpeg" ||
-  file.type==="image/png";
-
- if(!valid){
-  alert("Please upload a PDF, JPG or PNG document.");
-  this.value="";
-  return;
- }
-
- selectedFile=file;
- selectedFileName=file.name;
-
- document.getElementById("filePreview").innerHTML=
-  '<p class="success">Document selected: '+
-  escapeHTML(file.name)+'</p>';
-});
-
-
-/* ==================================
-   SIGNATURE PAD
-================================== */
-
-const canvas=document.getElementById("signature");
-const ctx=canvas.getContext("2d");
-
-let drawing=false;
-
-function resizeCanvas(){
-
- const old=hasSignature?canvas.toDataURL():null;
- const width=canvas.getBoundingClientRect().width;
-
- canvas.width=width*devicePixelRatio;
- canvas.height=160*devicePixelRatio;
-
- ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
- ctx.lineWidth=2.5;
- ctx.lineCap="round";
- ctx.lineJoin="round";
- ctx.strokeStyle="#111";
-
- if(old){
-
-  const img=new Image();
-
-  img.onload=()=>{
-   ctx.drawImage(img,0,0,width,160);
-  };
-
-  img.src=old;
- }
-}
-
-resizeCanvas();
-
-window.addEventListener("resize",resizeCanvas);
-
-function position(e){
-
- const rect=canvas.getBoundingClientRect();
- const p=e.touches?e.touches[0]:e;
-
- return{
-  x:p.clientX-rect.left,
-  y:p.clientY-rect.top
+function getPosition(e) {
+ const rect = signatureCanvas.getBoundingClientRect();
+ return {
+  x:e.clientX-rect.left,
+  y:e.clientY-rect.top
  };
 }
 
-function startDraw(e){
-
- e.preventDefault();
+signatureCanvas.addEventListener("pointerdown",e=>{
  drawing=true;
-
- const p=position(e);
-
+ signatureUsed=true;
+ signatureCanvas.setPointerCapture(e.pointerId);
+ const p=getPosition(e);
  ctx.beginPath();
  ctx.moveTo(p.x,p.y);
-}
+});
 
-function draw(e){
-
+signatureCanvas.addEventListener("pointermove",e=>{
  if(!drawing)return;
-
- e.preventDefault();
-
- const p=position(e);
-
+ const p=getPosition(e);
  ctx.lineTo(p.x,p.y);
  ctx.stroke();
+});
 
- hasSignature=true;
+signatureCanvas.addEventListener("pointerup",()=>drawing=false);
+signatureCanvas.addEventListener("pointercancel",()=>drawing=false);
+
+function clearSignature() {
+ ctx.clearRect(0,0,signatureCanvas.width,signatureCanvas.height);
+ signatureUsed=false;
 }
 
-function stopDraw(){
- drawing=false;
+// ============================================
+// SICK LEAVE DOCUMENT
+// ============================================
+
+function toggleSick() {
+ const sick =
+ document.getElementById("attendanceStatus").value==="Sick";
+
+ document.getElementById("sickSection")
+ .classList.toggle("hidden",!sick);
+
+ document.getElementById("documentUpload").required=sick;
 }
 
-canvas.addEventListener("mousedown",startDraw);
-canvas.addEventListener("mousemove",draw);
-canvas.addEventListener("mouseup",stopDraw);
-canvas.addEventListener("mouseleave",stopDraw);
+function updateFileStatus() {
+ const a=document.getElementById("documentUpload").files;
+ const b=document.getElementById("cameraUpload").files;
 
-canvas.addEventListener("touchstart",startDraw,{passive:false});
-canvas.addEventListener("touchmove",draw,{passive:false});
-canvas.addEventListener("touchend",stopDraw);
+ const files=[...a,...b];
 
-function clearSignature(){
-
- ctx.clearRect(0,0,canvas.width,canvas.height);
- hasSignature=false;
+ document.getElementById("fileStatus").textContent =
+ files.length
+ ? files.map(f=>f.name).join(", ")
+ : "No document selected.";
 }
 
+document.getElementById("documentUpload")
+ .addEventListener("change",updateFileStatus);
 
-/* ==================================
-   SAVE ATTENDANCE
-================================== */
+document.getElementById("cameraUpload")
+ .addEventListener("change",updateFileStatus);
 
-function submitAttendance(){
+// ============================================
+// ID SCANNER
+// ============================================
 
- const id=document.getElementById("staffId").value.trim();
- const name=document.getElementById("staffName").value.trim();
- const date=document.getElementById("attendanceDate").value;
- const status=document.getElementById("attendanceStatus").value;
- const time=document.getElementById("attendanceTime").value;
+let codeReader=null;
+let scanning=false;
 
- if(!/^\d{13}$/.test(id)){
-  alert("Please scan or enter a 13-digit ID number.");
+async function openScanner() {
+ const video=document.getElementById("video");
+ const status=document.getElementById("scanStatus");
+
+ if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+  status.textContent="Camera access requires HTTPS and a supported browser.";
   return;
  }
 
- if(!name){
-  alert("Enter the staff member's name.");
-  return;
- }
+ try {
+  video.style.display="block";
 
- if(!date){
-  alert("Select the attendance date.");
-  return;
- }
+  codeReader=new ZXing.BrowserMultiFormatReader();
+  scanning=true;
 
- if(!document.getElementById("confirm").checked){
-  alert("Please confirm the attendance information.");
-  return;
- }
+  status.textContent="Point the camera at the ID barcode.";
 
- if(status==="Present"&&!hasSignature){
-  alert("Staff signature is required.");
-  return;
- }
+  codeReader.decodeFromVideoDevice(
+   undefined,
+   video,
+   (result,error)=>{
+    if(result && scanning) {
+     const raw=result.getText();
+     const match=raw.match(/(?:\D|^)(\d{13})(?:\D|$)/);
 
- if(status==="Sick"&&!selectedFile){
-  alert("Please upload the doctor's letter.");
-  return;
- }
-
- const duplicate=records.some(r=>
-  r.id===id&&r.date===date
- );
-
- if(duplicate){
-  alert("This staff member already has an attendance record for this date.");
-  return;
- }
-
- const record={
-  id,
-  name,
-  date,
-  status,
-  time,
-  signature:status==="Present"?canvas.toDataURL("image/png"):"",
-  proof:status==="Sick"?selectedFile:"",
-  proofName:status==="Sick"?selectedFileName:"",
-  createdAt:new Date().toISOString()
- };
-
- records.push(record);
-
- try{
-
-  localStorage.setItem(
-   "staffAttendance",
-   JSON.stringify(records)
+     if(match) {
+      document.getElementById("idNumber").value=match[1];
+      status.textContent="ID barcode successfully scanned!";
+      playBeep();
+      stopScanner();
+     }
+    }
+   }
   );
 
- }catch(error){
-
-  records.pop();
-
-  alert("Browser storage is full. Export or back up your records before adding more documents.");
-  return;
+ } catch(error) {
+  status.textContent="Unable to open camera. Please allow camera permission.";
+  console.error(error);
  }
-
- renderRecords();
-
- document.getElementById("resultMessage").innerHTML=
-  '<div class="notice"><span class="success">ATTENDANCE SAVED SUCCESSFULLY!</span><br>'+
-  'Staff: '+escapeHTML(name)+'<br>'+
-  'Date: '+escapeHTML(date)+'<br>'+
-  'Status: '+escapeHTML(status)+'</div>';
-
- playBeep();
-
- resetForm();
 }
 
-
-/* ==================================
-   RESET FORM
-================================== */
-
-function resetForm(){
-
- document.getElementById("staffId").value="";
- document.getElementById("staffName").value="";
- document.getElementById("attendanceDate").value=localDate();
- document.getElementById("attendanceStatus").value="Present";
- document.getElementById("confirm").checked=false;
- document.getElementById("doctorLetter").value="";
-
- selectedFile=null;
- selectedFileName="";
-
- document.getElementById("filePreview").innerHTML="";
-
- document.getElementById("staffMessage").textContent=
-  "Ready for the next staff member.";
-
- clearSignature();
- statusChanged();
+function stopScanner() {
+ scanning=false;
+ if(codeReader) {
+  codeReader.reset();
+  codeReader=null;
+ }
+ document.getElementById("video").style.display="none";
 }
 
-
-/* ==================================
-   SAFE TEXT
-================================== */
-
-function escapeHTML(value){
-
- return String(value).replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- })[c]);
+function playBeep() {
+ try {
+  const audio=new AudioContext();
+  const oscillator=audio.createOscillator();
+  const gain=audio.createGain();
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
+  oscillator.frequency.value=1000;
+  gain.gain.value=0.15;
+  oscillator.start();
+  oscillator.stop(audio.currentTime+0.15);
+ } catch(e) {}
 }
 
+// ============================================
+// ID VALIDATION
+// ============================================
 
-/* ==================================
-   ATTENDANCE HISTORY
-================================== */
+function validSAID(id) {
+ if(!/^\d{13}$/.test(id))return false;
 
-function renderRecords(){
+ const digits=id.split("").map(Number);
+ const birth=id.substring(0,6);
 
- const tbody=document.getElementById("attendanceList");
+ const year=Number(birth.substring(0,2));
+ const month=Number(birth.substring(2,4));
+ const day=Number(birth.substring(4,6));
 
- tbody.innerHTML="";
+ const fullYear=year>Number(String(new Date().getFullYear()).slice(-2))
+ ? 1900+year : 2000+year;
 
- records.forEach((r,index)=>{
+ const date=new Date(fullYear,month-1,day);
 
+ if(date.getFullYear()!==fullYear ||
+    date.getMonth()!==month-1 ||
+    date.getDate()!==day)return false;
+
+ let sum=0;
+ for(let i=0;i<12;i+=2)sum+=digits[i];
+
+ let even="";
+ for(let i=1;i<12;i+=2)even+=digits[i];
+
+ const doubled=String(Number(even)*2);
+ for(const digit of doubled)sum+=Number(digit);
+
+ const check=(10-(sum%10))%10;
+
+ return check===digits[12];
+}
+
+// ============================================
+// ATTENDANCE HISTORY
+// ============================================
+
+function updateDashboard() {
+ document.getElementById("presentCount").textContent =
+ attendanceHistory.filter(x=>x.status==="Present").length;
+
+ document.getElementById("sickCount").textContent =
+ attendanceHistory.filter(x=>x.status==="Sick").length;
+
+ document.getElementById("absentCount").textContent =
+ attendanceHistory.filter(x=>x.status==="Absent").length;
+}
+
+function renderHistory() {
+ const body=document.getElementById("historyBody");
+ body.innerHTML="";
+
+ attendanceHistory.slice().reverse().forEach(item=>{
   const tr=document.createElement("tr");
 
-  [
-   index+1,r.name,r.id,r.date,r.status,r.time
-  ].forEach(value=>{
-
+  [item.date,item.id,item.name,item.department,item.status]
+  .forEach(value=>{
    const td=document.createElement("td");
-
-   td.textContent=value;
-
-   if(value==="Present")td.className="status-present";
-   if(value==="Sick")td.className="status-sick";
-   if(value==="Absent")td.className="status-absent";
-
+   td.textContent=value || "";
    tr.appendChild(td);
   });
 
-  const proofCell=document.createElement("td");
-
-  if(r.proof){
-
-   const link=document.createElement("a");
-
-   link.textContent="View proof";
-   link.href=URL.createObjectURL(r.proof);
-   link.target="_blank";
-   link.rel="noopener";
-
-   proofCell.appendChild(link);
-
-  }else{
-   proofCell.textContent="—";
-  }
-
-  tr.appendChild(proofCell);
-  tbody.appendChild(tr);
+  body.appendChild(tr);
  });
 
- const today=localDate();
-
- document.getElementById("totalToday").textContent=
-  records.filter(r=>r.date===today&&r.status==="Present").length;
-
- document.getElementById("totalSick").textContent=
-  records.filter(r=>r.status==="Sick").length;
-
- document.getElementById("totalAbsent").textContent=
-  records.filter(r=>r.status==="Absent").length;
-
- document.getElementById("totalAll").textContent=
-  records.length;
+ updateDashboard();
 }
 
-
-/* ==================================
-   CREATE ATTENDANCE PDF
-================================== */
-
-async function createAttendancePDF(){
-
- if(!window.jspdf||!window.PDFLib){
-  throw new Error("PDF libraries failed to load. Check your internet connection.");
- }
-
- if(records.length===0){
-  throw new Error("No attendance records are available.");
- }
-
- const {jsPDF}=window.jspdf;
-
- const pdf=new jsPDF({
-  orientation:"portrait",
-  unit:"mm",
-  format:"a4"
- });
-
- pdf.setFont("helvetica","bold");
- pdf.setFontSize(19);
- pdf.setTextColor(8,122,69);
-
- pdf.text("STAFF ATTENDANCE REGISTER",15,20);
-
- pdf.setFont("helvetica","normal");
- pdf.setFontSize(10);
- pdf.setTextColor(30,30,30);
-
- pdf.text("Generated: "+new Date().toLocaleString("en-ZA"),15,29);
- pdf.text("WhatsApp destination: 084 218 0202",15,35);
-
- pdf.setDrawColor(8,122,69);
- pdf.line(15,40,195,40);
-
- let y=49;
-
- pdf.setFont("helvetica","bold");
- pdf.setFontSize(10);
-
- const headings=[
-  "No.","Staff Name","ID Number","Date","Status","Time"
- ];
-
- pdf.text(headings[0],15,y);
- pdf.text(headings[1],24,y);
- pdf.text(headings[2],70,y);
- pdf.text(headings[3],116,y);
- pdf.text(headings[4],150,y);
- pdf.text(headings[5],178,y);
-
- y+=5;
-
- pdf.line(15,y,195,y);
- y+=7;
-
- pdf.setFont("helvetica","normal");
-
- for(let i=0;i<records.length;i++){
-
-  const r=records[i];
-
-  if(y>275){
-   pdf.addPage();
-   y=20;
-  }
-
-  pdf.setFontSize(8);
-
-  pdf.text(String(i+1),15,y);
-  pdf.text(String(r.name).slice(0,24),24,y);
-  pdf.text(String(r.id),70,y);
-  pdf.text(String(r.date),116,y);
-  pdf.text(String(r.status),150,y);
-  pdf.text(String(r.time),178,y);
-
-  y+=8;
- }
-
- // Add signature pages for present records.
-
- for(const r of records){
-
-  if(!r.signature)continue;
-
-  pdf.addPage();
-
-  pdf.setFont("helvetica","bold");
-  pdf.setFontSize(16);
-  pdf.text("STAFF SIGNATURE",15,20);
-
-  pdf.setFont("helvetica","normal");
-  pdf.setFontSize(11);
-
-  pdf.text("Staff: "+r.name,15,32);
-  pdf.text("ID Number: "+r.id,15,40);
-  pdf.text("Date: "+r.date,15,48);
-  pdf.text("Status: "+r.status,15,56);
-
-  pdf.addImage(r.signature,"PNG",15,65,120,55);
-
- }
-
- const reportBytes=pdf.output("arraybuffer");
-
- // Merge the uploaded supporting proof into the report.
-
- const merged=await PDFLib.PDFDocument.load(reportBytes);
-
- for(const r of records){
-
-  if(!r.proof)continue;
-
-  const bytes=await r.proof.arrayBuffer();
-
-  if(r.proof.type==="application/pdf"){
-
-   const supporting=await PDFLib.PDFDocument.load(bytes);
-
-   const pages=await merged.copyPages(
-    supporting,
-    supporting.getPageIndices()
-   );
-
-   pages.forEach(page=>merged.addPage(page));
-
-  }else{
-
-   const imagePDF=await PDFLib.PDFDocument.create();
-
-   let image;
-
-   if(r.proof.type==="image/jpeg"){
-    image=await imagePDF.embedJpg(bytes);
-   }else{
-    image=await imagePDF.embedPng(bytes);
-   }
-
-   const page=imagePDF.addPage([595,842]);
-
-   const scale=Math.min(
-    555/image.width,
-    790/image.height
-   );
-
-   const width=image.width*scale;
-   const height=image.height*scale;
-
-   page.drawText("SICK LEAVE SUPPORTING DOCUMENT",{
-    x:20,y:815,size:12
-   });
-
-   page.drawImage(image,{
-    x:(595-width)/2,
-    y:(790-height)/2,
-    width,
-    height
-   });
-
-   const imageBytes=await imagePDF.save();
-
-   const attached=await PDFLib.PDFDocument.load(imageBytes);
-
-   const pages=await merged.copyPages(
-    attached,
-    attached.getPageIndices()
-   );
-
-   pages.forEach(page=>merged.addPage(page));
-  }
- }
-
- const finalBytes=await merged.save();
-
- return new Blob([finalBytes],{
-  type:"application/pdf"
- });
+function saveHistory(item) {
+ attendanceHistory.push(item);
+ localStorage.setItem(
+  "afriteckAttendance",
+  JSON.stringify(attendanceHistory)
+ );
+ renderHistory();
 }
 
+// ============================================
+// EMAIL SUBMISSION
+// ============================================
 
-/* ==================================
-   DOWNLOAD PDF
-================================== */
+async function submitAttendance() {
 
-async function downloadPDF(){
+ const button=document.getElementById("submitButton");
+ const message=document.getElementById("message");
 
- const status=document.getElementById("pdfStatus");
+ const id=document.getElementById("idNumber").value.trim();
+ const name=document.getElementById("staffName").value.trim();
+ const department=document.getElementById("department").value.trim();
+ const date=document.getElementById("attendanceDate").value;
+ const status=document.getElementById("attendanceStatus").value;
+ const notes=document.getElementById("notes").value.trim();
 
- try{
+ const documentFile=document.getElementById("documentUpload").files[0];
+ const cameraFile=document.getElementById("cameraUpload").files[0];
 
-  status.textContent="Generating attendance PDF...";
-
-  latestPDF=await createAttendancePDF();
-
-  const url=URL.createObjectURL(latestPDF);
-
-  const a=document.createElement("a");
-
-  a.href=url;
-  a.download="Staff_Attendance_Register.pdf";
-
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-
-  setTimeout(()=>URL.revokeObjectURL(url),30000);
-
-  status.innerHTML=
-   '<span class="success">PDF generated and downloaded successfully.</span>';
-
- }catch(error){
-
-  console.error(error);
-
-  status.innerHTML=
-   '<span class="error">'+escapeHTML(error.message)+'</span>';
+ if(!validSAID(id)) {
+  showMessage("Please scan or enter a valid 13-digit South African ID number.","error");
+  return;
  }
-}
 
+ if(!name || !department || !date) {
+  showMessage("Please complete all staff information.","error");
+  return;
+ }
 
-/* ==================================
-   WHATSAPP SHARE
-================================== */
+ if(status==="Sick" && !documentFile && !cameraFile) {
+  showMessage("Please upload or capture your sick-leave document.","error");
+  return;
+ }
 
-async function generateAndSharePDF(){
+ if(!signatureUsed) {
+  showMessage("Please provide your electronic signature.","error");
+  return;
+ }
 
- const button=document.getElementById("shareButton");
- const status=document.getElementById("pdfStatus");
+ if(
+  EMAILJS_PUBLIC_KEY==="YOUR_PUBLIC_KEY" ||
+  EMAILJS_SERVICE_ID==="YOUR_SERVICE_ID" ||
+  EMAILJS_TEMPLATE_ID==="YOUR_TEMPLATE_ID"
+ ) {
+  showMessage("EmailJS is not configured yet. Please enter your EmailJS credentials in the code.","error");
+  return;
+ }
+
+ const signature=signatureCanvas.toDataURL("image/png");
+
+ const record={
+  id:id,
+  name:name,
+  department:department,
+  date:date,
+  status:status,
+  notes:notes,
+  submitted:new Date().toLocaleString()
+ };
 
  button.disabled=true;
- button.textContent="PREPARING PDF...";
+ button.textContent="SENDING EMAIL...";
 
- try{
+ showMessage("Sending attendance information and documents. Please wait...","success");
 
-  if(records.length===0){
-   throw new Error("Please submit attendance before generating the PDF.");
+ try {
+
+  // Build an email containing the attendance details.
+  // File attachments are picked up by EmailJS from the form.
+
+  const form=document.createElement("form");
+
+  function addField(fieldName,value) {
+   const input=document.createElement("input");
+   input.type="hidden";
+   input.name=fieldName;
+   input.value=value;
+   form.appendChild(input);
   }
 
-  status.textContent="Creating PDF and attaching supporting documents...";
+  addField("to_email",RECEIVING_EMAIL);
+  addField("subject","Afriteck Staff Attendance - "+name);
+  addField("staff_name",name);
+  addField("id_number",id);
+  addField("department",department);
+  addField("attendance_date",date);
+  addField("attendance_status",status);
+  addField("notes",notes || "No additional notes");
+  addField("submitted_at",record.submitted);
+  addField("signature_data",signature);
 
-  latestPDF=await createAttendancePDF();
+  // EmailJS file inputs must be real file inputs.
+  // Transfer the selected files to the email form.
 
-  const file=new File(
-   [latestPDF],
-   "Staff_Attendance_Register.pdf",
-   {type:"application/pdf"}
+  function addAttachment(file,name) {
+   if(!file)return;
+
+   const input=document.createElement("input");
+   input.type="file";
+   input.name=name;
+
+   const transfer=new DataTransfer();
+   transfer.items.add(file);
+   input.files=transfer.files;
+
+   form.appendChild(input);
+  }
+
+  addAttachment(documentFile,"documentUpload");
+  addAttachment(cameraFile,"cameraUpload");
+
+  document.body.appendChild(form);
+
+  await emailjs.sendForm(
+   EMAILJS_SERVICE_ID,
+   EMAILJS_TEMPLATE_ID,
+   form
   );
 
-  status.textContent="PDF ready. Opening sharing screen...";
+  document.body.removeChild(form);
 
-  // Android's native share sheet can share the actual PDF file.
-  // The user selects WhatsApp and the destination contact.
+  saveHistory(record);
 
-  if(navigator.share&&navigator.canShare&&
-     navigator.canShare({files:[file]})){
+  showMessage(
+   "SUCCESS! Attendance submitted and email sent to "+RECEIVING_EMAIL,
+   "success"
+  );
 
-   await navigator.share({
-    files:[file],
-    title:"Staff Attendance Register",
-    text:"Staff attendance report and supporting documents."
-   });
+  // Reset fields after successful submission.
+  document.getElementById("idNumber").value="";
+  document.getElementById("staffName").value="";
+  document.getElementById("department").value="";
+  document.getElementById("notes").value="";
+  document.getElementById("attendanceStatus").value="Present";
+  document.getElementById("documentUpload").value="";
+  document.getElementById("cameraUpload").value="";
+  document.getElementById("sickSection").classList.add("hidden");
+  updateFileStatus();
+  clearSignature();
 
-   status.innerHTML=
-    '<span class="success">Sharing screen opened. Select WhatsApp and send to 084 218 0202.</span>';
+ } catch(error) {
+  console.error("Email submission error:",error);
 
-  }else{
+  showMessage(
+   "EMAIL NOT SENT. Please check your internet connection and EmailJS configuration, then try again.",
+   "error"
+  );
 
-   // Fallback: download PDF and open the WhatsApp conversation.
-   // The user must attach the downloaded PDF manually.
-
-   const url=URL.createObjectURL(file);
-
-   const a=document.createElement("a");
-   a.href=url;
-   a.download="Staff_Attendance_Register.pdf";
-
-   document.body.appendChild(a);
-   a.click();
-   a.remove();
-
-   setTimeout(()=>URL.revokeObjectURL(url),30000);
-
-   const message=encodeURIComponent(
-    "Good day. Please find the attached Staff Attendance Register PDF and supporting documents."
-   );
-
-   const whatsappURL=
-    "https://wa.me/"+WHATSAPP_NUMBER+"?text="+message;
-
-   window.open(whatsappURL,"_blank");
-
-   status.innerHTML=
-    '<span class="success">PDF downloaded. WhatsApp opened. Please attach Staff_Attendance_Register.pdf and send it to 084 218 0202.</span>';
-  }
-
- }catch(error){
-
-  console.error(error);
-
-  if(error.name==="AbortError"){
-   status.textContent="Sharing cancelled. Your attendance records remain saved.";
-  }else{
-   status.innerHTML=
-    '<span class="error">'+escapeHTML(error.message)+'</span>';
-  }
-
- }finally{
-
+ } finally {
   button.disabled=false;
-  button.textContent="GENERATE PDF & SHARE TO WHATSAPP";
+  button.textContent="SUBMIT ATTENDANCE";
  }
 }
 
-
-/* ==================================
-   CSV EXPORT
-================================== */
-
-function exportCSV(){
-
- if(!records.length){
-  alert("No attendance records available.");
-  return;
- }
-
- const rows=[
-  ["Staff Name","ID Number","Date","Status","Time","Supporting Document"],
-  ...records.map(r=>[
-   r.name,r.id,r.date,r.status,r.time,r.proofName||""
-  ])
- ];
-
- const csv=rows.map(row=>
-  row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")
- ).join("\r\n");
-
- const blob=new Blob(["\uFEFF"+csv],{
-  type:"text/csv;charset=utf-8;"
- });
-
- const url=URL.createObjectURL(blob);
-
- const a=document.createElement("a");
- a.href=url;
- a.download="Staff_Attendance_Register.csv";
- a.click();
-
- URL.revokeObjectURL(url);
+function showMessage(text,type) {
+ const message=document.getElementById("message");
+ message.textContent=text;
+ message.className=type;
+ message.style.display="block";
 }
 
+// ============================================
+// PRINT REGISTER
+// ============================================
 
-/* ==================================
-   PRINT REGISTER
-================================== */
-
-function printRegister(){
-
- if(!records.length){
-  alert("No attendance records available.");
-  return;
- }
-
+function printHistory() {
  window.print();
 }
 
+// ============================================
+// CSV EXPORT
+// ============================================
 
-/* ==================================
-   INITIALISE
-================================== */
+function exportCSV() {
+ const rows=[
+  ["Date","ID Number","Staff Name","Department","Status","Submitted"]
+ ];
 
-statusChanged();
-renderRecords();
+ attendanceHistory.forEach(item=>{
+  rows.push([
+   item.date,item.id,item.name,item.department,
+   item.status,item.submitted
+  ]);
+ });
+
+ const csv=rows.map(row=>
+  row.map(value=>'"'+String(value||"").replace(/"/g,'""')+'"').join(",")
+ ).join("\n");
+
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="Afriteck_Attendance_Register.csv";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+// ============================================
+// START
+// ============================================
+
+renderHistory();
 
 </script>
-
 </body>
 </html>
