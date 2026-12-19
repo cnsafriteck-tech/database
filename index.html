@@ -4,150 +4,343 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Afriteck Staff Attendance Register</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
+<title>AFRITECK POS - Sales</title>
 
 <style>
 :root {
- --green:#08734f;
- --bright:#008c45;
- --black:#17272e;
- --white:#fff;
- --bg:#f1f7f3;
- --border:#dce8df;
- --grey:#68746d;
+    --green: #08734f;
+    --dark: #17272e;
+    --light: #f1f7f3;
+    --border: #dce7df;
+    --white: #ffffff;
+    --grey: #68756d;
 }
-* {box-sizing:border-box}
+
+* {
+    box-sizing: border-box;
+}
+
 body {
- margin:0;
- font-family:Arial,Roboto,sans-serif;
- background:var(--bg);
- color:var(--black);
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--light);
+    color: var(--dark);
 }
+
 header {
- background:var(--green);
- color:white;
- padding:20px;
- text-align:center;
+    background: var(--green);
+    color: white;
+    padding: 17px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
-header h1 {margin:0;font-size:23px}
-header p {margin:7px 0 0;font-size:13px}
+
+header img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    background: white;
+    border-radius: 6px;
+    padding: 3px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 21px;
+}
+
+header p {
+    margin: 4px 0 0;
+    font-size: 12px;
+}
+
 .container {
- max-width:950px;
- margin:22px auto;
- padding:15px;
+    max-width: 850px;
+    margin: 20px auto;
+    padding: 12px;
 }
+
 .card {
- background:white;
- border:1px solid var(--border);
- border-radius:12px;
- padding:20px;
- margin-bottom:18px;
- box-shadow:0 3px 12px #00000008;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 15px;
 }
-h2 {font-size:19px;margin-top:0;color:var(--green)}
+
+h2 {
+    color: var(--green);
+    font-size: 19px;
+    margin: 0 0 17px;
+}
+
 label {
- display:block;
- font-size:13px;
- font-weight:bold;
- margin:13px 0 6px;
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin: 12px 0 6px;
 }
-input,select,textarea {
- width:100%;
- padding:12px;
- border:1px solid #ccd8cf;
- border-radius:7px;
- font-size:15px;
- background:white;
+
+input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd8ce;
+    border-radius: 6px;
+    font-size: 15px;
+    outline: none;
 }
+
+input:focus {
+    border-color: var(--green);
+}
+
+.item-row {
+    display: grid;
+    grid-template-columns: 2fr .8fr 1fr 1fr auto;
+    gap: 8px;
+    align-items: end;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.item-row label {
+    font-size: 11px;
+    margin-top: 0;
+}
+
+.item-row input {
+    padding: 10px 7px;
+    min-width: 0;
+}
+
 button {
- border:0;
- background:var(--green);
- color:white;
- padding:12px 17px;
- border-radius:7px;
- font-weight:bold;
- cursor:pointer;
- margin:5px 3px 5px 0;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 15px;
+    background: var(--green);
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
 }
-button:hover {background:#055b3e}
-button.secondary {background:#34434a}
-button.danger {background:#b52d2d}
-button:disabled {opacity:.5;cursor:not-allowed}
-.grid {
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:12px;
+
+button:hover {
+    opacity: .88;
 }
-.actions {margin-top:15px}
-.status {
- padding:12px;
- background:#edf7ef;
- border-radius:7px;
- margin:12px 0;
- font-size:13px;
+
+.remove-btn {
+    background: #c0392b;
+    padding: 11px;
 }
-#video {
- width:100%;
- max-height:320px;
- background:#111;
- border-radius:8px;
- display:none;
+
+.add-btn {
+    margin-top: 15px;
+    background: #34434a;
 }
-canvas {
- width:100%;
- height:130px;
- border:1px solid #ccd8cf;
- border-radius:7px;
- touch-action:none;
+
+.summary {
+    background: #f1f7f3;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 18px;
 }
-.stats {
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:10px;
+
+.summary-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 12px 0;
+    font-size: 15px;
 }
-.stat {
- background:#edf7ef;
- padding:15px;
- text-align:center;
- border-radius:8px;
+
+.grand-total {
+    border-top: 2px solid var(--green);
+    padding-top: 14px;
+    font-size: 23px;
+    font-weight: bold;
+    color: var(--green);
 }
-.stat strong {
- display:block;
- font-size:23px;
- color:var(--green);
- margin-top:7px;
+
+.change {
+    color: var(--green);
+    font-weight: bold;
+    font-size: 21px;
 }
-table {width:100%;border-collapse:collapse;font-size:13px}
-th,td {
- padding:10px;
- border-bottom:1px solid var(--border);
- text-align:left;
+
+.save-btn {
+    width: 100%;
+    margin-top: 17px;
+    padding: 16px;
+    font-size: 16px;
 }
-th {background:#edf7ef}
-.table-wrap {overflow-x:auto}
-.small {font-size:12px;color:var(--grey)}
-.hidden {display:none}
-#message {
- padding:12px;
- border-radius:7px;
- margin-top:10px;
- display:none;
+
+#receiptArea {
+    display: none;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-top: 20px;
 }
-.success {background:#e3f5e8;color:#075c32}
-.error {background:#ffeded;color:#a00000}
-footer {
- text-align:center;
- padding:20px;
- color:var(--grey);
- font-size:12px;
+
+.receipt-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 15px;
 }
+
+.receipt-actions button {
+    flex: 1;
+}
+
+.receipt-paper {
+    width: 100%;
+    max-width: 340px;
+    margin: auto;
+    padding: 10px;
+    background: white;
+    color: black;
+    font-family: Arial, sans-serif;
+}
+
+.receipt-header {
+    text-align: center;
+}
+
+.receipt-header img {
+    max-width: 130px;
+    max-height: 85px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 8px;
+}
+
+.receipt-header h2 {
+    color: black;
+    font-size: 17px;
+    margin: 5px 0;
+}
+
+.receipt-header p {
+    font-size: 11px;
+    margin: 3px 0;
+}
+
+.receipt-divider {
+    border-top: 1px dashed black;
+    margin: 10px 0;
+}
+
+.receipt-paper table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+}
+
+.receipt-paper th,
+.receipt-paper td {
+    padding: 6px 2px;
+    text-align: left;
+    border-bottom: 1px dashed #ccc;
+    overflow-wrap: anywhere;
+}
+
+.receipt-paper th:last-child,
+.receipt-paper td:last-child {
+    text-align: right;
+}
+
+.receipt-paper .right {
+    text-align: right;
+}
+
+.receipt-paper .receipt-total {
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.receipt-footer {
+    text-align: center;
+    font-size: 11px;
+    margin-top: 15px;
+}
+
+.small-note {
+    color: var(--grey);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
 @media(max-width:600px) {
- .grid {grid-template-columns:1fr}
- .stats {grid-template-columns:1fr 1fr}
- .container {padding:10px}
+    .item-row {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        background: #f8fbf8;
+        padding: 12px;
+        border-radius: 7px;
+        margin-bottom: 10px;
+    }
+
+    .item-row .item-name {
+        grid-column: 1 / -1;
+    }
+
+    .item-row .remove-cell {
+        display: flex;
+        align-items: end;
+    }
+
+    .receipt-actions {
+        flex-direction: column;
+    }
+}
+
+/* SMALL THERMAL PRINTER RECEIPT */
+@media print {
+    @page {
+        size: 80mm auto;
+        margin: 2mm;
+    }
+
+    body {
+        background: white;
+        margin: 0;
+        padding: 0;
+    }
+
+    body * {
+        visibility: hidden !important;
+    }
+
+    #receiptArea,
+    #receiptArea * {
+        visibility: visible !important;
+    }
+
+    #receiptArea {
+        display: block !important;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 80mm;
+        max-width: 80mm;
+        margin: 0;
+        padding: 0;
+        border: none;
+        background: white;
+    }
+
+    .receipt-actions {
+        display: none !important;
+    }
+
+    .receipt-paper {
+        width: 100%;
+        max-width: 100%;
+        padding: 2mm;
+        margin: 0;
+    }
 }
 </style>
 </head>
@@ -155,638 +348,480 @@ footer {
 <body>
 
 <header>
- <h1>AFRITECK STAFF ATTENDANCE REGISTER</h1>
- <p>Staff Identification and Daily Attendance Management</p>
+    <img src="1234555.png" alt="Company Logo">
+    <div>
+        <h1>POINT OF SALE</h1>
+        <p>Sales and Receipt System</p>
+    </div>
 </header>
 
 <div class="container">
 
-<div class="card">
- <h2>Attendance Dashboard</h2>
- <div class="stats">
-  <div class="stat">Present<strong id="presentCount">0</strong></div>
-  <div class="stat">Sick<strong id="sickCount">0</strong></div>
-  <div class="stat">Absent<strong id="absentCount">0</strong></div>
- </div>
-</div>
+    <div class="card">
 
-<div class="card">
- <h2>1. Staff Identification</h2>
+        <h2>New Sale</h2>
 
- <label>South African ID Number</label>
- <input id="idNumber" name="idNumber" maxlength="13"
- placeholder="Scan or enter 13-digit ID number"
- inputmode="numeric">
+        <label>Customer Name (Optional)</label>
+        <input type="text" id="customerName"
+               placeholder="Enter customer name">
 
- <div class="actions">
-  <button type="button" onclick="openScanner()">OPEN ID SCANNER</button>
-  <button type="button" class="secondary" onclick="stopScanner()">CLOSE SCANNER</button>
- </div>
+        <div style="margin-top:25px;">
+            <h2>Sales Items</h2>
+            <div id="itemsContainer"></div>
 
- <video id="video" autoplay playsinline></video>
+            <button class="add-btn" onclick="addItem()">
+                + ADD ANOTHER ITEM
+            </button>
+        </div>
 
- <div id="scanStatus" class="status">
-  Scanner is ready.
- </div>
+        <div class="summary">
 
- <div class="grid">
-  <div>
-   <label>Staff Full Name</label>
-   <input id="staffName" placeholder="Enter full name">
-  </div>
-  <div>
-   <label>Department</label>
-   <input id="department" placeholder="Enter department">
-  </div>
- </div>
-</div>
+            <div class="summary-line">
+                <span>Subtotal</span>
+                <strong id="subtotal">R 0.00</strong>
+            </div>
 
-<div class="card">
- <h2>2. Attendance Information</h2>
+            <div class="summary-line">
+                <span>Discount (R)</span>
+                <input type="number" id="discount"
+                       value="0" min="0" step="0.01"
+                       style="width:110px;text-align:right;">
+            </div>
 
- <div class="grid">
-  <div>
-   <label>Attendance Date</label>
-   <input type="date" id="attendanceDate">
-  </div>
-  <div>
-   <label>Attendance Status</label>
-   <select id="attendanceStatus" onchange="toggleSick()">
-    <option value="Present">Present</option>
-    <option value="Sick">Sick</option>
-    <option value="Absent">Absent</option>
-   </select>
-  </div>
- </div>
+            <div class="summary-line grand-total">
+                <span>TOTAL</span>
+                <span id="grandTotal">R 0.00</span>
+            </div>
 
- <label>Additional Notes</label>
- <textarea id="notes" rows="3"
- placeholder="Enter any additional information"></textarea>
-</div>
+            <label>Money Received (R)</label>
+            <input type="number" id="moneyReceived"
+                   min="0" step="0.01"
+                   placeholder="Enter money received">
 
-<div class="card hidden" id="sickSection">
- <h2>3. Sick Leave Supporting Document</h2>
+            <div class="summary-line">
+                <span>Change to Give</span>
+                <span class="change" id="change">R 0.00</span>
+            </div>
 
- <p class="small">
- Upload a doctor's letter or capture a picture of the document using your phone.
- </p>
+        </div>
 
- <label>Upload Document (PDF or Image)</label>
- <input type="file" id="documentUpload"
- name="documentUpload"
- accept=".pdf,.jpg,.jpeg,.png,.webp">
+        <button class="save-btn" onclick="saveSale()">
+            SAVE SALE & GENERATE RECEIPT
+        </button>
 
- <label>Capture Document Using Phone Camera</label>
- <input type="file" id="cameraUpload"
- name="cameraUpload"
- accept="image/*"
- capture="environment">
+    </div>
 
- <p class="small">
- You can upload a PDF or image. You can also take a picture directly using your phone.
- </p>
+    <div id="receiptArea">
 
- <div id="fileStatus" class="status">
-  No document selected.
- </div>
-</div>
+        <div class="receipt-actions">
+            <button onclick="printReceipt()">PRINT RECEIPT</button>
+            <button onclick="newSale()">NEW SALE</button>
+        </div>
 
-<div class="card">
- <h2>4. Staff Signature</h2>
+        <div class="receipt-paper" id="receiptPaper">
 
- <p class="small">Please sign inside the box below.</p>
+            <div class="receipt-header">
+                <!-- CHANGE logo.png TO YOUR OWN LOGO FILE NAME -->
+                <img src="logo.png" alt="Company Logo">
 
- <canvas id="signature"></canvas>
+                <h2>YOUR COMPANY NAME</h2>
+                <p>Sales Receipt</p>
+            </div>
 
- <div>
-  <button type="button" class="secondary" onclick="clearSignature()">
-   CLEAR SIGNATURE
-  </button>
- </div>
-</div>
+            <div class="receipt-divider"></div>
 
-<div class="card">
- <h2>5. Submit Attendance</h2>
+            <p id="receiptNumber" style="font-size:11px;"></p>
+            <p id="receiptDate" style="font-size:11px;"></p>
+            <p id="receiptCustomer" style="font-size:11px;"></p>
 
- <div class="status">
-  <strong>Email destination:</strong><br>
-  bs.afriteck@gmail.com
-  <br><br>
-  Your attendance information and selected supporting documents
-  will be sent together.
- </div>
+            <div class="receipt-divider"></div>
 
- <button id="submitButton" type="button" onclick="submitAttendance()">
-  SUBMIT ATTENDANCE
- </button>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ITEM</th>
+                        <th>QTY</th>
+                        <th>PRICE</th>
+                        <th>TOTAL</th>
+                    </tr>
+                </thead>
 
- <div id="message"></div>
-</div>
+                <tbody id="receiptItems"></tbody>
+            </table>
 
-<div class="card">
- <h2>6. Attendance History</h2>
+            <div class="receipt-divider"></div>
 
- <div class="actions">
-  <button type="button" onclick="printHistory()">PRINT REGISTER</button>
-  <button type="button" onclick="exportCSV()">EXPORT CSV</button>
- </div>
+            <div class="summary-line">
+                <span>Subtotal</span>
+                <strong id="receiptSubtotal"></strong>
+            </div>
 
- <div class="table-wrap">
-  <table>
-   <thead>
-    <tr>
-     <th>Date</th>
-     <th>ID Number</th>
-     <th>Staff Name</th>
-     <th>Department</th>
-     <th>Status</th>
-    </tr>
-   </thead>
-   <tbody id="historyBody"></tbody>
-  </table>
- </div>
-</div>
+            <div class="summary-line">
+                <span>Discount</span>
+                <strong id="receiptDiscount"></strong>
+            </div>
+
+            <div class="receipt-divider"></div>
+
+            <div class="summary-line receipt-total">
+                <span>TOTAL</span>
+                <span id="receiptTotal"></span>
+            </div>
+
+            <div class="summary-line">
+                <span>Money Received</span>
+                <strong id="receiptReceived"></strong>
+            </div>
+
+            <div class="summary-line">
+                <span>Change</span>
+                <strong id="receiptChange"></strong>
+            </div>
+
+            <div class="receipt-divider"></div>
+
+            <div class="receipt-footer">
+                <strong>THANK YOU FOR SHOPPING!</strong>
+                <p>Please come again.</p>
+            </div>
+
+        </div>
+    </div>
+
+    <p class="small-note">
+        Note: Use an 80mm or 58mm thermal receipt printer.
+        Select the matching paper size in your printer settings.
+        The receipt is printed through your browser's print dialog.
+    </p>
 
 </div>
-
-<footer>
- Afriteck Staff Attendance Management System
-</footer>
 
 <script>
 
-// ============================================
-// EMAILJS CONFIGURATION
-// ============================================
+let itemCounter = 0;
+let savedSales = JSON.parse(
+    localStorage.getItem("simplePOSsales") || "[]"
+);
 
-// Replace these three values with your EmailJS details.
-
-const EMAILJS_PUBLIC_KEY = "YOUR_PUBLIC_KEY";
-const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
-const EMAILJS_TEMPLATE_ID = "YOUR_TEMPLATE_ID";
-
-const RECEIVING_EMAIL = "bs.afriteck@gmail.com";
-
-emailjs.init({
- publicKey: EMAILJS_PUBLIC_KEY
-});
-
-// ============================================
-// INITIAL SETTINGS
-// ============================================
-
-document.getElementById("attendanceDate").value =
- new Date().toISOString().split("T")[0];
-
-let attendanceHistory =
- JSON.parse(localStorage.getItem("afriteckAttendance") || "[]");
-
-let signatureCanvas = document.getElementById("signature");
-let ctx = signatureCanvas.getContext("2d");
-let drawing = false;
-let signatureUsed = false;
-
-function resizeSignature() {
- const rect = signatureCanvas.getBoundingClientRect();
- const oldImage = signatureCanvas.toDataURL();
-
- signatureCanvas.width = rect.width * devicePixelRatio;
- signatureCanvas.height = 130 * devicePixelRatio;
-
- ctx.scale(devicePixelRatio,devicePixelRatio);
- ctx.lineWidth = 2;
- ctx.lineCap = "round";
- ctx.strokeStyle = "#08734f";
-
- const image = new Image();
- image.onload = () => {
-  if(signatureUsed) ctx.drawImage(image,0,0,rect.width,130);
- };
- image.src = oldImage;
+function money(amount) {
+    return "R " + Number(amount || 0).toLocaleString("en-ZA", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
 }
 
-resizeSignature();
+// ADD FIRST ITEM
+addItem();
 
-function getPosition(e) {
- const rect = signatureCanvas.getBoundingClientRect();
- return {
-  x:e.clientX-rect.left,
-  y:e.clientY-rect.top
- };
+function addItem() {
+
+    itemCounter++;
+
+    const id = itemCounter;
+
+    const row = document.createElement("div");
+    row.className = "item-row";
+    row.id = "item-" + id;
+
+    row.innerHTML = `
+        <div class="item-name">
+            <label>Item Name</label>
+            <input type="text"
+                   class="itemName"
+                   placeholder="Enter item name"
+                   oninput="calculateSale()">
+        </div>
+
+        <div>
+            <label>Quantity</label>
+            <input type="number"
+                   class="itemQty"
+                   min="1"
+                   step="1"
+                   value="1"
+                   oninput="calculateSale()">
+        </div>
+
+        <div>
+            <label>Unit Price (R)</label>
+            <input type="number"
+                   class="itemPrice"
+                   min="0"
+                   step="0.01"
+                   placeholder="0.00"
+                   oninput="calculateSale()">
+        </div>
+
+        <div>
+            <label>Item Total</label>
+            <input type="text"
+                   class="itemTotal"
+                   value="R 0.00"
+                   readonly>
+        </div>
+
+        <div class="remove-cell">
+            <button class="remove-btn"
+                    onclick="removeItem(${id})">
+                X
+            </button>
+        </div>
+    `;
+
+    document.getElementById("itemsContainer").appendChild(row);
+
+    calculateSale();
 }
 
-signatureCanvas.addEventListener("pointerdown",e=>{
- drawing=true;
- signatureUsed=true;
- signatureCanvas.setPointerCapture(e.pointerId);
- const p=getPosition(e);
- ctx.beginPath();
- ctx.moveTo(p.x,p.y);
-});
+function removeItem(id) {
+    const row = document.getElementById("item-" + id);
 
-signatureCanvas.addEventListener("pointermove",e=>{
- if(!drawing)return;
- const p=getPosition(e);
- ctx.lineTo(p.x,p.y);
- ctx.stroke();
-});
-
-signatureCanvas.addEventListener("pointerup",()=>drawing=false);
-signatureCanvas.addEventListener("pointercancel",()=>drawing=false);
-
-function clearSignature() {
- ctx.clearRect(0,0,signatureCanvas.width,signatureCanvas.height);
- signatureUsed=false;
-}
-
-// ============================================
-// SICK LEAVE DOCUMENT
-// ============================================
-
-function toggleSick() {
- const sick =
- document.getElementById("attendanceStatus").value==="Sick";
-
- document.getElementById("sickSection")
- .classList.toggle("hidden",!sick);
-
- document.getElementById("documentUpload").required=sick;
-}
-
-function updateFileStatus() {
- const a=document.getElementById("documentUpload").files;
- const b=document.getElementById("cameraUpload").files;
-
- const files=[...a,...b];
-
- document.getElementById("fileStatus").textContent =
- files.length
- ? files.map(f=>f.name).join(", ")
- : "No document selected.";
-}
-
-document.getElementById("documentUpload")
- .addEventListener("change",updateFileStatus);
-
-document.getElementById("cameraUpload")
- .addEventListener("change",updateFileStatus);
-
-// ============================================
-// ID SCANNER
-// ============================================
-
-let codeReader=null;
-let scanning=false;
-
-async function openScanner() {
- const video=document.getElementById("video");
- const status=document.getElementById("scanStatus");
-
- if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-  status.textContent="Camera access requires HTTPS and a supported browser.";
-  return;
- }
-
- try {
-  video.style.display="block";
-
-  codeReader=new ZXing.BrowserMultiFormatReader();
-  scanning=true;
-
-  status.textContent="Point the camera at the ID barcode.";
-
-  codeReader.decodeFromVideoDevice(
-   undefined,
-   video,
-   (result,error)=>{
-    if(result && scanning) {
-     const raw=result.getText();
-     const match=raw.match(/(?:\D|^)(\d{13})(?:\D|$)/);
-
-     if(match) {
-      document.getElementById("idNumber").value=match[1];
-      status.textContent="ID barcode successfully scanned!";
-      playBeep();
-      stopScanner();
-     }
+    if (row) {
+        row.remove();
+        calculateSale();
     }
-   }
-  );
-
- } catch(error) {
-  status.textContent="Unable to open camera. Please allow camera permission.";
-  console.error(error);
- }
 }
 
-function stopScanner() {
- scanning=false;
- if(codeReader) {
-  codeReader.reset();
-  codeReader=null;
- }
- document.getElementById("video").style.display="none";
+function getItems() {
+
+    const rows = document.querySelectorAll(".item-row");
+    const items = [];
+
+    rows.forEach(row => {
+
+        const name = row.querySelector(".itemName").value.trim();
+        const qty = Number(row.querySelector(".itemQty").value);
+        const price = Number(row.querySelector(".itemPrice").value);
+
+        if (name && Number.isInteger(qty) && qty > 0 &&
+            Number.isFinite(price) && price >= 0) {
+
+            items.push({
+                name: name,
+                qty: qty,
+                price: price,
+                total: qty * price
+            });
+        }
+    });
+
+    return items;
 }
 
-function playBeep() {
- try {
-  const audio=new AudioContext();
-  const oscillator=audio.createOscillator();
-  const gain=audio.createGain();
-  oscillator.connect(gain);
-  gain.connect(audio.destination);
-  oscillator.frequency.value=1000;
-  gain.gain.value=0.15;
-  oscillator.start();
-  oscillator.stop(audio.currentTime+0.15);
- } catch(e) {}
+function calculateSale() {
+
+    let subtotal = 0;
+
+    document.querySelectorAll(".item-row").forEach(row => {
+
+        const qty = Number(row.querySelector(".itemQty").value) || 0;
+        const price = Number(row.querySelector(".itemPrice").value) || 0;
+
+        const total = qty * price;
+
+        row.querySelector(".itemTotal").value = money(total);
+
+        subtotal += total;
+    });
+
+    let discount = Number(
+        document.getElementById("discount").value
+    ) || 0;
+
+    discount = Math.max(0, Math.min(discount, subtotal));
+
+    const total = subtotal - discount;
+
+    const received = Number(
+        document.getElementById("moneyReceived").value
+    ) || 0;
+
+    const change = Math.max(0, received - total);
+
+    document.getElementById("subtotal").textContent = money(subtotal);
+    document.getElementById("grandTotal").textContent = money(total);
+    document.getElementById("change").textContent = money(change);
 }
 
-// ============================================
-// ID VALIDATION
-// ============================================
+document.getElementById("discount").addEventListener(
+    "input", calculateSale
+);
 
-function validSAID(id) {
- if(!/^\d{13}$/.test(id))return false;
+document.getElementById("moneyReceived").addEventListener(
+    "input", calculateSale
+);
 
- const digits=id.split("").map(Number);
- const birth=id.substring(0,6);
+// SAVE SALE
+function saveSale() {
 
- const year=Number(birth.substring(0,2));
- const month=Number(birth.substring(2,4));
- const day=Number(birth.substring(4,6));
+    const items = getItems();
 
- const fullYear=year>Number(String(new Date().getFullYear()).slice(-2))
- ? 1900+year : 2000+year;
+    if (items.length === 0) {
+        alert("Please enter at least one valid item.");
+        return;
+    }
 
- const date=new Date(fullYear,month-1,day);
+    const rows = document.querySelectorAll(".item-row");
 
- if(date.getFullYear()!==fullYear ||
-    date.getMonth()!==month-1 ||
-    date.getDate()!==day)return false;
+    for (const row of rows) {
 
- let sum=0;
- for(let i=0;i<12;i+=2)sum+=digits[i];
+        const name = row.querySelector(".itemName").value.trim();
+        const qty = Number(row.querySelector(".itemQty").value);
+        const price = row.querySelector(".itemPrice").value;
 
- let even="";
- for(let i=1;i<12;i+=2)even+=digits[i];
+        if (!name || !Number.isInteger(qty) || qty < 1 ||
+            price === "" || !Number.isFinite(Number(price)) ||
+            Number(price) < 0) {
 
- const doubled=String(Number(even)*2);
- for(const digit of doubled)sum+=Number(digit);
+            alert("Please complete all item details correctly.");
+            return;
+        }
+    }
 
- const check=(10-(sum%10))%10;
+    const subtotal = items.reduce(
+        (sum, item) => sum + item.total, 0
+    );
 
- return check===digits[12];
+    const discount = Math.max(
+        0,
+        Math.min(
+            Number(document.getElementById("discount").value) || 0,
+            subtotal
+        )
+    );
+
+    const total = subtotal - discount;
+
+    const received = Number(
+        document.getElementById("moneyReceived").value
+    );
+
+    if (!Number.isFinite(received) || received < total) {
+        alert("Money received must be equal to or greater than the total.");
+        return;
+    }
+
+    const customer = document.getElementById("customerName").value.trim()
+        || "Walk-in Customer";
+
+    const sale = {
+        number: "SALE-" + Date.now(),
+        date: new Date().toISOString(),
+        customer: customer,
+        items: items,
+        subtotal: subtotal,
+        discount: discount,
+        total: total,
+        received: received,
+        change: received - total
+    };
+
+    savedSales.push(sale);
+
+    try {
+        localStorage.setItem(
+            "simplePOSsales",
+            JSON.stringify(savedSales)
+        );
+    } catch (error) {
+        savedSales.pop();
+        alert("Could not save this sale in the browser. Storage may be full.");
+        return;
+    }
+
+    generateReceipt(sale);
+
+    document.getElementById("receiptArea").style.display = "block";
+
+    document.getElementById("receiptArea").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
 }
 
-// ============================================
-// ATTENDANCE HISTORY
-// ============================================
+// GENERATE RECEIPT
+function generateReceipt(sale) {
 
-function updateDashboard() {
- document.getElementById("presentCount").textContent =
- attendanceHistory.filter(x=>x.status==="Present").length;
+    document.getElementById("receiptNumber").textContent =
+        "Receipt No: " + sale.number;
 
- document.getElementById("sickCount").textContent =
- attendanceHistory.filter(x=>x.status==="Sick").length;
+    document.getElementById("receiptDate").textContent =
+        "Date: " + new Date(sale.date).toLocaleString("en-ZA");
 
- document.getElementById("absentCount").textContent =
- attendanceHistory.filter(x=>x.status==="Absent").length;
+    document.getElementById("receiptCustomer").textContent =
+        "Customer: " + sale.customer;
+
+    const receiptItems = document.getElementById("receiptItems");
+
+    receiptItems.innerHTML = "";
+
+    sale.items.forEach(item => {
+
+        const row = document.createElement("tr");
+
+        [item.name, item.qty, money(item.price), money(item.total)]
+            .forEach(value => {
+
+                const td = document.createElement("td");
+                td.textContent = value;
+                row.appendChild(td);
+
+            });
+
+        receiptItems.appendChild(row);
+    });
+
+    document.getElementById("receiptSubtotal").textContent =
+        money(sale.subtotal);
+
+    document.getElementById("receiptDiscount").textContent =
+        money(sale.discount);
+
+    document.getElementById("receiptTotal").textContent =
+        money(sale.total);
+
+    document.getElementById("receiptReceived").textContent =
+        money(sale.received);
+
+    document.getElementById("receiptChange").textContent =
+        money(sale.change);
 }
 
-function renderHistory() {
- const body=document.getElementById("historyBody");
- body.innerHTML="";
+// PRINT RECEIPT
+function printReceipt() {
 
- attendanceHistory.slice().reverse().forEach(item=>{
-  const tr=document.createElement("tr");
+    if (document.getElementById("receiptArea").style.display === "none") {
+        alert("Please generate a receipt first.");
+        return;
+    }
 
-  [item.date,item.id,item.name,item.department,item.status]
-  .forEach(value=>{
-   const td=document.createElement("td");
-   td.textContent=value || "";
-   tr.appendChild(td);
-  });
-
-  body.appendChild(tr);
- });
-
- updateDashboard();
+    window.print();
 }
 
-function saveHistory(item) {
- attendanceHistory.push(item);
- localStorage.setItem(
-  "afriteckAttendance",
-  JSON.stringify(attendanceHistory)
- );
- renderHistory();
+// NEW SALE
+function newSale() {
+
+    if (!confirm("Start a new sale?")) return;
+
+    document.getElementById("itemsContainer").innerHTML = "";
+
+    document.getElementById("customerName").value = "";
+    document.getElementById("discount").value = "0";
+    document.getElementById("moneyReceived").value = "";
+
+    document.getElementById("receiptArea").style.display = "none";
+
+    addItem();
+
+    calculateSale();
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
 }
-
-// ============================================
-// EMAIL SUBMISSION
-// ============================================
-
-async function submitAttendance() {
-
- const button=document.getElementById("submitButton");
- const message=document.getElementById("message");
-
- const id=document.getElementById("idNumber").value.trim();
- const name=document.getElementById("staffName").value.trim();
- const department=document.getElementById("department").value.trim();
- const date=document.getElementById("attendanceDate").value;
- const status=document.getElementById("attendanceStatus").value;
- const notes=document.getElementById("notes").value.trim();
-
- const documentFile=document.getElementById("documentUpload").files[0];
- const cameraFile=document.getElementById("cameraUpload").files[0];
-
- if(!validSAID(id)) {
-  showMessage("Please scan or enter a valid 13-digit South African ID number.","error");
-  return;
- }
-
- if(!name || !department || !date) {
-  showMessage("Please complete all staff information.","error");
-  return;
- }
-
- if(status==="Sick" && !documentFile && !cameraFile) {
-  showMessage("Please upload or capture your sick-leave document.","error");
-  return;
- }
-
- if(!signatureUsed) {
-  showMessage("Please provide your electronic signature.","error");
-  return;
- }
-
- if(
-  EMAILJS_PUBLIC_KEY==="YOUR_PUBLIC_KEY" ||
-  EMAILJS_SERVICE_ID==="YOUR_SERVICE_ID" ||
-  EMAILJS_TEMPLATE_ID==="YOUR_TEMPLATE_ID"
- ) {
-  showMessage("EmailJS is not configured yet. Please enter your EmailJS credentials in the code.","error");
-  return;
- }
-
- const signature=signatureCanvas.toDataURL("image/png");
-
- const record={
-  id:id,
-  name:name,
-  department:department,
-  date:date,
-  status:status,
-  notes:notes,
-  submitted:new Date().toLocaleString()
- };
-
- button.disabled=true;
- button.textContent="SENDING EMAIL...";
-
- showMessage("Sending attendance information and documents. Please wait...","success");
-
- try {
-
-  // Build an email containing the attendance details.
-  // File attachments are picked up by EmailJS from the form.
-
-  const form=document.createElement("form");
-
-  function addField(fieldName,value) {
-   const input=document.createElement("input");
-   input.type="hidden";
-   input.name=fieldName;
-   input.value=value;
-   form.appendChild(input);
-  }
-
-  addField("to_email",RECEIVING_EMAIL);
-  addField("subject","Afriteck Staff Attendance - "+name);
-  addField("staff_name",name);
-  addField("id_number",id);
-  addField("department",department);
-  addField("attendance_date",date);
-  addField("attendance_status",status);
-  addField("notes",notes || "No additional notes");
-  addField("submitted_at",record.submitted);
-  addField("signature_data",signature);
-
-  // EmailJS file inputs must be real file inputs.
-  // Transfer the selected files to the email form.
-
-  function addAttachment(file,name) {
-   if(!file)return;
-
-   const input=document.createElement("input");
-   input.type="file";
-   input.name=name;
-
-   const transfer=new DataTransfer();
-   transfer.items.add(file);
-   input.files=transfer.files;
-
-   form.appendChild(input);
-  }
-
-  addAttachment(documentFile,"documentUpload");
-  addAttachment(cameraFile,"cameraUpload");
-
-  document.body.appendChild(form);
-
-  await emailjs.sendForm(
-   EMAILJS_SERVICE_ID,
-   EMAILJS_TEMPLATE_ID,
-   form
-  );
-
-  document.body.removeChild(form);
-
-  saveHistory(record);
-
-  showMessage(
-   "SUCCESS! Attendance submitted and email sent to "+RECEIVING_EMAIL,
-   "success"
-  );
-
-  // Reset fields after successful submission.
-  document.getElementById("idNumber").value="";
-  document.getElementById("staffName").value="";
-  document.getElementById("department").value="";
-  document.getElementById("notes").value="";
-  document.getElementById("attendanceStatus").value="Present";
-  document.getElementById("documentUpload").value="";
-  document.getElementById("cameraUpload").value="";
-  document.getElementById("sickSection").classList.add("hidden");
-  updateFileStatus();
-  clearSignature();
-
- } catch(error) {
-  console.error("Email submission error:",error);
-
-  showMessage(
-   "EMAIL NOT SENT. Please check your internet connection and EmailJS configuration, then try again.",
-   "error"
-  );
-
- } finally {
-  button.disabled=false;
-  button.textContent="SUBMIT ATTENDANCE";
- }
-}
-
-function showMessage(text,type) {
- const message=document.getElementById("message");
- message.textContent=text;
- message.className=type;
- message.style.display="block";
-}
-
-// ============================================
-// PRINT REGISTER
-// ============================================
-
-function printHistory() {
- window.print();
-}
-
-// ============================================
-// CSV EXPORT
-// ============================================
-
-function exportCSV() {
- const rows=[
-  ["Date","ID Number","Staff Name","Department","Status","Submitted"]
- ];
-
- attendanceHistory.forEach(item=>{
-  rows.push([
-   item.date,item.id,item.name,item.department,
-   item.status,item.submitted
-  ]);
- });
-
- const csv=rows.map(row=>
-  row.map(value=>'"'+String(value||"").replace(/"/g,'""')+'"').join(",")
- ).join("\n");
-
- const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="Afriteck_Attendance_Register.csv";
- a.click();
- URL.revokeObjectURL(url);
-}
-
-// ============================================
-// START
-// ============================================
-
-renderHistory();
 
 </script>
+
 </body>
 </html>
