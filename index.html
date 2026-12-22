@@ -4,718 +4,1452 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AFRITECK POS</title>
+
+<title>JOZINI UBER | Your Ride, Your Destination</title>
+
+<meta name="description" content="Book a ride or parcel delivery anywhere in Jozini with JOZINI UBER.">
+
 <style>
-:root {
-  --green:#08734f;
-  --bright:#008c45;
-  --black:#17272e;
-  --bg:#f1f7f3;
-  --white:#fff;
-  --grey:#68736d;
-  --border:#e1e9e3;
-  --red:#c62828;
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
 }
-*{box-sizing:border-box}
-body{margin:0;font-family:Roboto,Arial,sans-serif;background:var(--bg);color:var(--black)}
-button,input,select{font:inherit}
-button{cursor:pointer;border:0;border-radius:7px;padding:11px 16px;background:var(--green);color:white}
-button:hover{opacity:.9}
-button.secondary{background:#e5eee8;color:var(--black)}
-button.danger{background:var(--red)}
-input,select{width:100%;padding:12px;border:1px solid var(--border);border-radius:7px;background:white;margin:5px 0 12px}
-label{font-size:13px;font-weight:600}
-h1,h2,h3{margin-top:0}
-.hidden{display:none!important}
-.muted{color:var(--grey);font-size:13px}
-.card{background:white;border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px}
-.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
-.auth-card{background:white;width:100%;max-width:430px;padding:28px;border-radius:15px;box-shadow:0 5px 25px #0001}
-.logo{font-size:26px;font-weight:900;color:var(--green);margin-bottom:8px}
-.auth-card h2{margin-bottom:8px}
-.auth-card button{width:100%;margin-top:5px}
-.auth-switch{text-align:center;margin-top:17px;font-size:14px}
-.auth-switch a{color:var(--green);font-weight:bold;cursor:pointer}
-#app{min-height:100vh}
-header{background:var(--green);color:white;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header strong{font-size:20px}
-.header-user{font-size:13px}
-nav{display:flex;gap:7px;flex-wrap:wrap;background:white;padding:10px 15px;border-bottom:1px solid var(--border)}
-nav button{background:#edf5ef;color:var(--green);font-weight:600}
-nav button.active{background:var(--green);color:white}
-main{max-width:1200px;margin:auto;padding:20px}
-.page{display:none}
-.page.active{display:block}
-.grid{display:grid;grid-template-columns:1.4fr .8fr;gap:16px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.form-grid .full{grid-column:1/-1}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:17px}
-.stat{background:white;padding:16px;border:1px solid var(--border);border-radius:10px}
-.stat strong{display:block;font-size:23px;color:var(--green);margin-top:7px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--border)}
-th{background:#f4f8f5}
-.table-wrap{overflow-x:auto}
-.cart-total{font-size:25px;font-weight:800;color:var(--green)}
-.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-.small{font-size:12px;padding:7px 10px}
-.notice{padding:11px;border-radius:7px;background:#e8f5ec;color:#17613d;margin-bottom:12px}
-.error{background:#ffeded;color:#a31d1d}
-footer{text-align:center;color:var(--grey);font-size:12px;padding:25px}
+
+:root{
+    --green:#8bdc65;
+    --darkgreen:#267c35;
+    --black:#101510;
+    --white:#ffffff;
+    --light:#f3f8f1;
+    --grey:#687368;
+}
+
+body{
+    font-family:Arial,sans-serif;
+    background:var(--light);
+    color:var(--black);
+    line-height:1.6;
+}
+
+svg{
+    width:28px;
+    height:28px;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.8;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    flex-shrink:0;
+}
+
+header{
+    background:white;
+    padding:14px 6%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    box-shadow:0 2px 12px rgba(0,0,0,.08);
+    position:sticky;
+    top:0;
+    z-index:100;
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.logo-icon{
+    width:45px;
+    height:45px;
+    border-radius:12px;
+    background:var(--green);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.logo-icon svg{
+    width:30px;
+    height:30px;
+    color:#142016;
+}
+
+.logo h2{
+    font-size:21px;
+    font-weight:900;
+}
+
+.logo span{
+    color:var(--darkgreen);
+}
+
+nav{
+    display:flex;
+    gap:22px;
+}
+
+nav a{
+    text-decoration:none;
+    color:var(--black);
+    font-weight:bold;
+    font-size:14px;
+}
+
+nav a:hover{
+    color:var(--darkgreen);
+}
+
+.menu-btn{
+    display:none;
+    border:0;
+    background:var(--green);
+    padding:9px 13px;
+    border-radius:7px;
+    cursor:pointer;
+}
+
+.menu-btn svg{
+    width:25px;
+    height:25px;
+}
+
+.hero{
+    background:linear-gradient(120deg,#152318,#244c2b);
+    color:white;
+    padding:65px 7%;
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:35px;
+    align-items:center;
+}
+
+.hero h1{
+    font-size:48px;
+    line-height:1.15;
+    margin-bottom:18px;
+}
+
+.hero h1 span{
+    color:var(--green);
+}
+
+.hero p{
+    font-size:17px;
+    color:#e1eee0;
+    max-width:530px;
+    margin-bottom:25px;
+}
+
+.hero-buttons{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.btn{
+    padding:13px 22px;
+    border:none;
+    border-radius:8px;
+    font-weight:bold;
+    cursor:pointer;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:9px;
+    font-size:14px;
+}
+
+.btn svg{
+    width:19px;
+    height:19px;
+}
+
+.btn-green{
+    background:var(--green);
+    color:#102013;
+}
+
+.btn-white{
+    background:white;
+    color:#172217;
+}
+
+.hero-card{
+    background:white;
+    color:var(--black);
+    padding:25px;
+    border-radius:18px;
+    box-shadow:0 12px 30px rgba(0,0,0,.2);
+}
+
+.hero-card h3{
+    margin-bottom:15px;
+    font-size:21px;
+}
+
+.hero-card-item{
+    display:flex;
+    align-items:center;
+    gap:13px;
+    padding:13px 0;
+    border-bottom:1px solid #e8eee7;
+}
+
+.hero-card-item:last-child{
+    border:0;
+}
+
+.hero-card-item .icon{
+    width:43px;
+    height:43px;
+    background:#edf8e9;
+    color:var(--darkgreen);
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.hero-card-item .icon svg{
+    width:24px;
+    height:24px;
+}
+
+.hero-card-item strong{
+    display:block;
+}
+
+.hero-card-item small{
+    color:var(--grey);
+}
+
+.section{
+    padding:55px 6%;
+}
+
+.section-title{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.section-title h2{
+    font-size:30px;
+    margin-bottom:7px;
+}
+
+.section-title p{
+    color:var(--grey);
+}
+
+.booking-container{
+    max-width:760px;
+    margin:auto;
+    background:white;
+    padding:30px;
+    border-radius:16px;
+    box-shadow:0 5px 25px rgba(0,0,0,.07);
+}
+
+.booking-container h2{
+    margin-bottom:5px;
+}
+
+.subtitle{
+    color:var(--grey);
+    margin-bottom:22px;
+    font-size:14px;
+}
+
+label{
+    display:block;
+    font-weight:bold;
+    margin-bottom:7px;
+    font-size:14px;
+}
+
+input,select,textarea{
+    width:100%;
+    padding:13px;
+    border:1px solid #dce5dc;
+    border-radius:8px;
+    font-size:15px;
+    outline:none;
+    background:white;
+    margin-bottom:17px;
+}
+
+input:focus,select:focus,textarea:focus{
+    border-color:var(--darkgreen);
+    box-shadow:0 0 0 2px rgba(38,124,53,.1);
+}
+
+textarea{
+    min-height:85px;
+    resize:vertical;
+}
+
+.location-box{
+    background:#f1f8ed;
+    border:1px solid #dcebd6;
+    padding:17px;
+    border-radius:10px;
+    margin-bottom:20px;
+}
+
+.location-heading{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:8px;
+}
+
+.location-heading svg{
+    color:var(--darkgreen);
+}
+
+.location-status{
+    font-size:13px;
+    color:var(--grey);
+    margin:8px 0;
+    overflow-wrap:anywhere;
+}
+
+.location-btn{
+    background:#286e37;
+    color:white;
+    width:100%;
+    border:none;
+    padding:13px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:bold;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+}
+
+.location-btn svg{
+    width:21px;
+    height:21px;
+}
+
+.map-link{
+    display:none;
+    margin-top:12px;
+    color:#216b32;
+    font-weight:bold;
+    font-size:14px;
+}
+
+.request-options{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-bottom:20px;
+}
+
+.option{
+    border:2px solid #e2eae0;
+    border-radius:10px;
+    padding:17px;
+    cursor:pointer;
+    background:white;
+    text-align:center;
+    color:var(--black);
+}
+
+.option.active{
+    border-color:var(--darkgreen);
+    background:#f0f9ed;
+}
+
+.option .symbol{
+    display:flex;
+    justify-content:center;
+    margin-bottom:8px;
+    color:var(--darkgreen);
+}
+
+.option .symbol svg{
+    width:34px;
+    height:34px;
+}
+
+.option strong{
+    display:block;
+}
+
+.option small{
+    color:var(--grey);
+}
+
+.hidden{
+    display:none;
+}
+
+.submit-btn{
+    width:100%;
+    padding:16px;
+    background:#16833a;
+    color:white;
+    font-size:17px;
+    border:0;
+    border-radius:9px;
+    font-weight:bold;
+    cursor:pointer;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:10px;
+}
+
+.submit-btn:hover{
+    background:#10652b;
+}
+
+.submit-btn svg{
+    width:21px;
+    height:21px;
+}
+
+.terms{
+    font-size:12px;
+    color:var(--grey);
+    text-align:center;
+    margin-top:14px;
+}
+
+.features{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+}
+
+.feature{
+    background:white;
+    padding:25px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 3px 15px rgba(0,0,0,.04);
+}
+
+.feature .icon{
+    width:60px;
+    height:60px;
+    margin:0 auto 13px;
+    border-radius:14px;
+    background:#edf8e9;
+    color:var(--darkgreen);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.feature .icon svg{
+    width:34px;
+    height:34px;
+}
+
+.feature h3{
+    margin-bottom:8px;
+}
+
+.feature p{
+    font-size:14px;
+    color:var(--grey);
+}
+
+.areas{
+    background:#e9f5e5;
+    text-align:center;
+}
+
+.areas p{
+    max-width:650px;
+    margin:12px auto;
+    color:#536253;
+}
+
+.area-tag{
+    display:inline-block;
+    background:white;
+    border:1px solid #d4e5d0;
+    padding:8px 15px;
+    border-radius:20px;
+    margin:5px;
+    font-size:13px;
+    font-weight:bold;
+}
+
+.contact-box{
+    text-align:center;
+    background:#19351f;
+    color:white;
+    padding:40px 20px;
+}
+
+.contact-box h2{
+    font-size:28px;
+    margin-bottom:10px;
+}
+
+.contact-box p{
+    color:#d9e8d8;
+    margin-bottom:20px;
+}
+
+.contact-box .contact-icon{
+    margin-bottom:12px;
+    display:flex;
+    justify-content:center;
+}
+
+.contact-box .contact-icon svg{
+    width:40px;
+    height:40px;
+    color:var(--green);
+}
+
+footer{
+    background:#101510;
+    color:white;
+    padding:25px 6%;
+    text-align:center;
+    font-size:13px;
+}
+
+footer span{
+    color:var(--green);
+}
+
+.whatsapp-float{
+    position:fixed;
+    bottom:20px;
+    right:18px;
+    background:#20c65a;
+    color:white;
+    padding:13px 17px;
+    border-radius:40px;
+    text-decoration:none;
+    font-weight:bold;
+    box-shadow:0 4px 15px rgba(0,0,0,.2);
+    z-index:200;
+    display:flex;
+    align-items:center;
+    gap:8px;
+}
+
+.whatsapp-float svg{
+    width:22px;
+    height:22px;
+}
+
 @media(max-width:750px){
- .grid{grid-template-columns:1fr}
- .stats{grid-template-columns:1fr 1fr}
- main{padding:12px}
- nav{overflow-x:auto;flex-wrap:nowrap}
- nav button{white-space:nowrap}
+
+    header{
+        padding:12px 4%;
+    }
+
+    nav{
+        display:none;
+        position:absolute;
+        top:70px;
+        left:0;
+        width:100%;
+        background:white;
+        padding:20px;
+        flex-direction:column;
+        box-shadow:0 5px 10px rgba(0,0,0,.1);
+    }
+
+    nav.show{
+        display:flex;
+    }
+
+    .menu-btn{
+        display:block;
+    }
+
+    .hero{
+        grid-template-columns:1fr;
+        padding:45px 6%;
+    }
+
+    .hero h1{
+        font-size:36px;
+    }
+
+    .features{
+        grid-template-columns:1fr;
+    }
+
+    .booking-container{
+        padding:20px;
+    }
 }
-@media(max-width:430px){.form-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+
+@media(max-width:400px){
+    .request-options{
+        grid-template-columns:1fr;
+    }
+
+    .logo h2{
+        font-size:18px;
+    }
+}
 </style>
 </head>
+
 <body>
 
-<!-- SIGN UP -->
-<section id="signupScreen" class="auth-wrap">
-<div class="auth-card">
-<div class="logo">AFRITECK POS</div>
-<h2>Create your account</h2>
-<p class="muted">Register to access your point of sale system.</p>
-<div id="signupMessage"></div>
-<form id="signupForm">
-<label>Name</label>
-<input id="regName" required placeholder="Enter name">
-<label>Surname</label>
-<input id="regSurname" required placeholder="Enter surname">
-<label>Email address</label>
-<input id="regEmail" type="email" required placeholder="Enter email">
-<label>Phone number</label>
-<input id="regPhone" required placeholder="Enter phone number">
-<label>Password</label>
-<input id="regPassword" type="password" minlength="6" required placeholder="At least 6 characters">
-<label>Confirm password</label>
-<input id="regConfirm" type="password" minlength="6" required placeholder="Confirm password">
-<button type="submit">CREATE ACCOUNT</button>
-</form>
-<div class="auth-switch">Already registered? <a onclick="showLogin()">Log in</a></div>
-</div>
-</section>
+<!-- HEADER -->
 
-<!-- LOGIN -->
-<section id="loginScreen" class="auth-wrap hidden">
-<div class="auth-card">
-<div class="logo">AFRITECK POS</div>
-<h2>Welcome back</h2>
-<p class="muted">Log in to your account.</p>
-<div id="loginMessage"></div>
-<form id="loginForm">
-<label>Email address</label>
-<input id="loginEmail" type="email" required placeholder="Your email">
-<label>Password</label>
-<input id="loginPassword" type="password" required placeholder="Your password">
-<button type="submit">LOGIN</button>
-</form>
-<div class="auth-switch">Don't have an account? <a onclick="showSignup()">Sign up</a></div>
-</div>
-</section>
-
-<!-- MAIN APP -->
-<div id="app" class="hidden">
 <header>
-<div>
-<strong>AFRITECK POS</strong>
-<div class="header-user">Point of Sale Management System</div>
-</div>
-<div class="header-user">
-Welcome, <b id="headerName"></b>
-<button class="secondary small" onclick="logout()">LOG OUT</button>
-</div>
+
+    <div class="logo">
+
+        <div class="logo-icon">
+            <svg viewBox="0 0 24 24">
+                <path d="M5 17h14l1-5-2-5H6l-2 5 1 5z"/>
+                <path d="M5 12h14M7 7l-2 5m12-5 2 5"/>
+                <circle cx="7.5" cy="17.5" r="1.5"/>
+                <circle cx="16.5" cy="17.5" r="1.5"/>
+            </svg>
+        </div>
+
+        <h2>JOZINI <span>UBER</span></h2>
+
+    </div>
+
+    <nav id="navigation">
+        <a href="#home">Home</a>
+        <a href="#booking">Book a Ride</a>
+        <a href="#services">Our Services</a>
+        <a href="#areas">Service Areas</a>
+        <a href="#contact">Contact</a>
+    </nav>
+
+    <button class="menu-btn"
+            onclick="toggleMenu()"
+            aria-label="Open navigation menu">
+
+        <svg viewBox="0 0 24 24">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+
+    </button>
+
 </header>
 
-<nav>
-<button class="active" onclick="showPage('pos',this)">POS</button>
-<button onclick="showPage('products',this)">Products</button>
-<button onclick="showPage('sales',this)">Sales History</button>
-<button onclick="showPage('account',this)">My Account</button>
-<button onclick="showPage('settings',this)">Settings</button>
-</nav>
+<!-- HERO -->
 
-<main>
+<section class="hero" id="home">
 
-<!-- POS -->
-<section id="pos" class="page active">
-<h2>Point of Sale</h2>
-<div class="grid">
-<div>
-<div class="card">
-<h3>Enter sale items</h3>
-<label>Search product or enter item name</label>
-<input id="productSearch" placeholder="Search product..." oninput="searchProduct()">
-<div class="form-grid">
-<div>
-<label>Item name</label>
-<input id="itemName" placeholder="Product name">
-</div>
-<div>
-<label>Quantity</label>
-<input id="itemQty" type="number" min="1" value="1">
-</div>
-<div>
-<label>Cost price (R)</label>
-<input id="itemCost" type="number" min="0" step=".01" placeholder="0.00">
-</div>
-<div>
-<label>Selling price (R)</label>
-<input id="itemPrice" type="number" min="0" step=".01" placeholder="0.00">
-</div>
-</div>
-<button onclick="addToCart()">ADD ITEM TO SALE</button>
-</div>
+    <div>
 
-<div class="card">
-<h3>Shopping cart</h3>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr></thead>
-<tbody id="cartBody"></tbody>
-</table>
-</div>
-<div style="margin-top:15px">
-<label>Discount (R)</label>
-<input id="discount" type="number" min="0" value="0" oninput="updateTotals()">
-<label>VAT (%)</label>
-<input id="vat" type="number" min="0" value="0" oninput="updateTotals()">
-<div class="cart-total">TOTAL: <span id="grandTotal">R 0.00</span></div>
-</div>
-</div>
-</div>
+        <h1>
+            Your Journey.<br>
+            Your Destination.<br>
+            <span>JOZINI UBER.</span>
+        </h1>
 
-<div>
-<div class="card">
-<h3>Customer details</h3>
-<label>Customer name</label>
-<input id="customerName" placeholder="Customer name">
-<label>Customer phone</label>
-<input id="customerPhone" placeholder="Phone number">
-</div>
+        <p>
+            Need a ride or parcel delivery?
+            JOZINI UBER makes travelling and sending
+            parcels around Jozini easier and more convenient.
+        </p>
 
-<div class="card">
-<h3>Payment</h3>
-<label>Payment method</label>
-<select id="paymentMethod" onchange="paymentChanged()">
-<option value="Cash">Cash</option>
-<option value="Card / Speedpoint">Card / Speedpoint</option>
-<option value="EFT">EFT</option>
-</select>
-<div id="cashFields">
-<label>Money received (R)</label>
-<input id="moneyReceived" type="number" min="0" step=".01" value="0" oninput="updateTotals()">
-<div class="cart-total">CHANGE: <span id="changeAmount">R 0.00</span></div>
-</div>
-<div id="nonCashFields" class="hidden">
-<p class="muted">Confirm that payment has been received before completing the sale.</p>
-<label>Payment reference</label>
-<input id="paymentReference" placeholder="Optional reference">
-</div>
-<div class="actions">
-<button onclick="completeSale()">COMPLETE SALE</button>
-<button class="secondary" onclick="clearCart()">CLEAR CART</button>
-</div>
-</div>
-</div>
-</div>
+        <div class="hero-buttons">
+
+            <a href="#booking" class="btn btn-green">
+
+                <svg viewBox="0 0 24 24">
+                    <path d="M5 17h14l1-5-2-5H6l-2 5 1 5z"/>
+                    <circle cx="7.5" cy="17.5" r="1.5"/>
+                    <circle cx="16.5" cy="17.5" r="1.5"/>
+                </svg>
+
+                BOOK YOUR RIDE
+
+            </a>
+
+            <a href="#services" class="btn btn-white">
+
+                OUR SERVICES
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="hero-card">
+
+        <h3>Why Choose JOZINI UBER?</h3>
+
+        <div class="hero-card-item">
+
+            <div class="icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/>
+                    <circle cx="12" cy="10" r="2.5"/>
+                </svg>
+            </div>
+
+            <div>
+                <strong>GPS Location</strong>
+                <small>Find your pickup location using your device.</small>
+            </div>
+
+        </div>
+
+        <div class="hero-card-item">
+
+            <div class="icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M5 17h14l1-5-2-5H6l-2 5 1 5z"/>
+                    <circle cx="7.5" cy="17.5" r="1.5"/>
+                    <circle cx="16.5" cy="17.5" r="1.5"/>
+                </svg>
+            </div>
+
+            <div>
+                <strong>Ride Requests</strong>
+                <small>Request transport to your destination.</small>
+            </div>
+
+        </div>
+
+        <div class="hero-card-item">
+
+            <div class="icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M3 7l9-4 9 4-9 4-9-4z"/>
+                    <path d="M3 7v10l9 4 9-4V7M12 11v10"/>
+                </svg>
+            </div>
+
+            <div>
+                <strong>Parcel Delivery</strong>
+                <small>Request delivery of your parcel.</small>
+            </div>
+
+        </div>
+
+        <div class="hero-card-item">
+
+            <div class="icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20l1.2-5.1A8.4 8.4 0 1 1 21 11.5z"/>
+                    <path d="M8 9c1 3 3 5 6 6"/>
+                </svg>
+            </div>
+
+            <div>
+                <strong>WhatsApp Booking</strong>
+                <small>Send your request directly to our team.</small>
+            </div>
+
+        </div>
+
+    </div>
+
 </section>
 
-<!-- PRODUCTS -->
-<section id="products" class="page">
-<h2>Product Management</h2>
-<div class="card">
-<h3>Add or update product</h3>
-<div class="form-grid">
-<div><label>Product name</label><input id="newProductName"></div>
-<div><label>Barcode (optional)</label><input id="newBarcode"></div>
-<div><label>Cost price (R)</label><input id="newCost" type="number" min="0" step=".01"></div>
-<div><label>Selling price (R)</label><input id="newPrice" type="number" min="0" step=".01"></div>
-<div><label>Stock quantity</label><input id="newStock" type="number" min="0"></div>
-</div>
-<button onclick="saveProduct()">SAVE PRODUCT</button>
-</div>
-<div class="card">
-<h3>My products</h3>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Product</th><th>Cost</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
-<tbody id="productBody"></tbody>
-</table>
-</div>
-</div>
+<!-- BOOKING -->
+
+<section class="section" id="booking">
+
+    <div class="section-title">
+
+        <h2>Book Your Transport</h2>
+
+        <p>
+            Complete the booking details below to request our service.
+        </p>
+
+    </div>
+
+    <div class="booking-container">
+
+        <h2>Booking Information</h2>
+
+        <p class="subtitle">
+            Please provide accurate information so that our team can assist you.
+        </p>
+
+        <form id="bookingForm">
+
+            <label>What are you requesting?</label>
+
+            <div class="request-options">
+
+                <div class="option active"
+                     id="rideOption"
+                     onclick="chooseRequest('ride')">
+
+                    <span class="symbol">
+
+                        <svg viewBox="0 0 24 24">
+                            <path d="M5 17h14l1-5-2-5H6l-2 5 1 5z"/>
+                            <path d="M5 12h14"/>
+                            <circle cx="7.5" cy="17.5" r="1.5"/>
+                            <circle cx="16.5" cy="17.5" r="1.5"/>
+                        </svg>
+
+                    </span>
+
+                    <strong>Ride for Myself</strong>
+
+                    <small>Personal transportation</small>
+
+                </div>
+
+                <div class="option"
+                     id="parcelOption"
+                     onclick="chooseRequest('parcel')">
+
+                    <span class="symbol">
+
+                        <svg viewBox="0 0 24 24">
+                            <path d="M3 7l9-4 9 4-9 4-9-4z"/>
+                            <path d="M3 7v10l9 4 9-4V7M12 11v10"/>
+                        </svg>
+
+                    </span>
+
+                    <strong>Parcel Delivery</strong>
+
+                    <small>Transport a parcel</small>
+
+                </div>
+
+            </div>
+
+            <input type="hidden" id="requestType" value="ride">
+
+            <div id="parcelFields" class="hidden">
+
+                <label for="parcelName">
+                    Name / Description of Parcel
+                </label>
+
+                <input type="text"
+                       id="parcelName"
+                       placeholder="Example: Documents, groceries, clothes">
+
+                <label for="recipient">
+                    Parcel Recipient's Name
+                </label>
+
+                <input type="text"
+                       id="recipient"
+                       placeholder="Enter recipient's name">
+
+                <label for="recipientPhone">
+                    Recipient's Phone Number
+                </label>
+
+                <input type="tel"
+                       id="recipientPhone"
+                       placeholder="Recipient's cellphone number">
+
+            </div>
+
+            <label for="customerName">Your Full Name</label>
+
+            <input type="text"
+                   id="customerName"
+                   placeholder="Enter your full name"
+                   required>
+
+            <label for="customerPhone">Your Cellphone Number</label>
+
+            <input type="tel"
+                   id="customerPhone"
+                   placeholder="Enter your cellphone number"
+                   required>
+
+            <!-- GPS LOCATION -->
+
+            <div class="location-box">
+
+                <div class="location-heading">
+
+                    <svg viewBox="0 0 24 24">
+                        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/>
+                        <circle cx="12" cy="10" r="2.5"/>
+                    </svg>
+
+                    <h3>Your Pickup Location</h3>
+
+                </div>
+
+                <p style="font-size:13px;margin:5px 0 12px;color:#526052">
+
+                    Switch on your phone's location/GPS and allow
+                    location access to identify your pickup position.
+
+                </p>
+
+                <button type="button"
+                        class="location-btn"
+                        onclick="getLocation()">
+
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="8"/>
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+                    </svg>
+
+                    DETECT MY CURRENT LOCATION
+
+                </button>
+
+                <div class="location-status" id="locationStatus">
+
+                    Your location has not been detected yet.
+
+                </div>
+
+                <a href="#"
+                   target="_blank"
+                   class="map-link"
+                   id="pickupMap">
+
+                    OPEN PICKUP LOCATION IN GOOGLE MAPS
+
+                </a>
+
+            </div>
+
+            <label for="pickupAddress">
+                Pickup Address / Additional Location Details
+            </label>
+
+            <input type="text"
+                   id="pickupAddress"
+                   placeholder="Example: Jozini Town, near the shopping centre">
+
+            <label for="destination">
+                Where are you going? (Destination)
+            </label>
+
+            <input type="text"
+                   id="destination"
+                   placeholder="Enter destination, area or address"
+                   required>
+
+            <a href="#"
+               id="destinationMap"
+               class="map-link"
+               target="_blank"
+               style="margin-top:-8px;margin-bottom:15px">
+
+                VIEW DESTINATION IN GOOGLE MAPS
+
+            </a>
+
+            <label for="notes">Additional Instructions</label>
+
+            <textarea id="notes"
+                      placeholder="Provide any additional information for the driver..."></textarea>
+
+            <button type="submit" class="submit-btn">
+
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20l1.2-5.1A8.4 8.4 0 1 1 21 11.5z"/>
+                    <path d="M8 9c1 3 3 5 6 6"/>
+                </svg>
+
+                SUBMIT BOOKING VIA WHATSAPP
+
+            </button>
+
+            <p class="terms">
+
+                Your booking request will be sent to JOZINI UBER
+                via WhatsApp. Your trip is not confirmed until
+                the service team responds.
+
+            </p>
+
+        </form>
+
+    </div>
+
 </section>
 
-<!-- SALES HISTORY -->
-<section id="sales" class="page">
-<h2>Sales History</h2>
-<div class="stats">
-<div class="stat">Total sales<strong id="salesCount">0</strong></div>
-<div class="stat">Total revenue<strong id="salesRevenue">R 0.00</strong></div>
-<div class="stat">Total profit<strong id="salesProfit">R 0.00</strong></div>
-</div>
-<div class="card">
-<div class="actions">
-<button onclick="exportSales()">EXPORT SALES CSV</button>
-<button class="secondary" onclick="renderSales()">REFRESH</button>
-</div>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Receipt</th><th>Date</th><th>Customer</th><th>Payment</th><th>Total</th><th>Action</th></tr></thead>
-<tbody id="salesBody"></tbody>
-</table>
-</div>
-</div>
+<!-- SERVICES -->
+
+<section class="section" id="services">
+
+    <div class="section-title">
+
+        <h2>Our Services</h2>
+
+        <p>
+            Convenient transport solutions around Jozini.
+        </p>
+
+    </div>
+
+    <div class="features">
+
+        <div class="feature">
+
+            <div class="icon">
+
+                <svg viewBox="0 0 24 24">
+                    <path d="M5 17h14l1-5-2-5H6l-2 5 1 5z"/>
+                    <path d="M5 12h14"/>
+                    <circle cx="7.5" cy="17.5" r="1.5"/>
+                    <circle cx="16.5" cy="17.5" r="1.5"/>
+                </svg>
+
+            </div>
+
+            <h3>Personal Rides</h3>
+
+            <p>
+                Request a ride for yourself and travel
+                to your chosen destination.
+            </p>
+
+        </div>
+
+        <div class="feature">
+
+            <div class="icon">
+
+                <svg viewBox="0 0 24 24">
+                    <path d="M3 7l9-4 9 4-9 4-9-4z"/>
+                    <path d="M3 7v10l9 4 9-4V7M12 11v10"/>
+                </svg>
+
+            </div>
+
+            <h3>Parcel Delivery</h3>
+
+            <p>
+                Request transport for parcels and provide
+                the recipient's information.
+            </p>
+
+        </div>
+
+        <div class="feature">
+
+            <div class="icon">
+
+                <svg viewBox="0 0 24 24">
+                    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0z"/>
+                    <circle cx="12" cy="10" r="2.5"/>
+                </svg>
+
+            </div>
+
+            <h3>GPS Location</h3>
+
+            <p>
+                Share your current pickup coordinates
+                to help the driver locate you.
+            </p>
+
+        </div>
+
+    </div>
+
 </section>
 
-<!-- ACCOUNT -->
-<section id="account" class="page">
-<h2>My Account</h2>
-<div class="card">
-<h3>Personal information</h3>
-<p class="muted">Update your details and save your changes.</p>
-<div id="accountMessage"></div>
-<form id="profileForm">
-<div class="form-grid">
-<div><label>Name</label><input id="profileName" required></div>
-<div><label>Surname</label><input id="profileSurname" required></div>
-<div><label>Email address</label><input id="profileEmail" type="email" required></div>
-<div><label>Phone number</label><input id="profilePhone" required></div>
-</div>
-<button type="submit">SAVE CHANGES</button>
-</form>
-</div>
-<div class="card">
-<h3>Change password</h3>
-<div id="passwordMessage"></div>
-<form id="passwordForm">
-<label>Current password</label>
-<input id="currentPassword" type="password" required>
-<label>New password</label>
-<input id="newPassword" type="password" minlength="6" required>
-<label>Confirm new password</label>
-<input id="confirmNewPassword" type="password" minlength="6" required>
-<button type="submit">UPDATE PASSWORD</button>
-</form>
-</div>
+<!-- SERVICE AREAS -->
+
+<section class="section areas" id="areas">
+
+    <div class="section-title">
+
+        <h2>We Operate Around Jozini</h2>
+
+        <p>
+            JOZINI UBER aims to serve customers throughout
+            Jozini and surrounding communities.
+        </p>
+
+    </div>
+
+    <div>
+
+        <span class="area-tag">Jozini Town</span>
+        <span class="area-tag">Makhathini</span>
+        <span class="area-tag">Ndumo</span>
+        <span class="area-tag">Ingwavuma</span>
+        <span class="area-tag">Mkuze</span>
+        <span class="area-tag">KwaJobe</span>
+        <span class="area-tag">Pongola</span>
+        <span class="area-tag">Other Jozini Areas</span>
+
+    </div>
+
+    <p>
+        Enter your exact pickup and destination details
+        when submitting your booking request. Availability
+        will be confirmed by our team.
+    </p>
+
 </section>
 
-<!-- SETTINGS -->
-<section id="settings" class="page">
-<h2>Business Settings</h2>
-<div class="card">
-<h3>Receipt information</h3>
-<label>Business name</label>
-<input id="businessName" placeholder="Your business name">
-<label>Business phone</label>
-<input id="businessPhone" placeholder="Business phone">
-<label>Business address</label>
-<input id="businessAddress" placeholder="Business address">
-<label>Receipt width</label>
-<select id="receiptWidth">
-<option value="58">58mm</option>
-<option value="80">80mm</option>
-</select>
-<button onclick="saveSettings()">SAVE SETTINGS</button>
-</div>
+<!-- CONTACT -->
+
+<section class="contact-box" id="contact">
+
+    <div class="contact-icon">
+
+        <svg viewBox="0 0 24 24">
+            <path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20l1.2-5.1A8.4 8.4 0 1 1 21 11.5z"/>
+            <path d="M8 9c1 3 3 5 6 6"/>
+        </svg>
+
+    </div>
+
+    <h2>Need Assistance?</h2>
+
+    <p>
+        Contact JOZINI UBER for transport and parcel delivery enquiries.
+    </p>
+
+    <a href="https://wa.me/27842180202"
+       target="_blank"
+       rel="noopener"
+       class="btn btn-green">
+
+        CONTACT US ON WHATSAPP
+
+    </a>
+
+    <p style="margin-top:20px;font-size:17px;color:white">
+
+        WhatsApp: 084 218 0202
+
+    </p>
+
 </section>
 
-</main>
-<footer>AFRITECK POS | Point of Sale Management System</footer>
-</div>
+<!-- FOOTER -->
+
+<footer>
+
+    <p>
+        © <span id="year"></span> JOZINI UBER.
+        All Rights Reserved.
+    </p>
+
+    <p style="margin-top:5px">
+        Your Ride. Your Destination. Your Convenience.
+    </p>
+
+</footer>
+
+<!-- FLOATING WHATSAPP -->
+
+<a href="https://wa.me/27842180202"
+   target="_blank"
+   rel="noopener"
+   class="whatsapp-float">
+
+    <svg viewBox="0 0 24 24">
+        <path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20l1.2-5.1A8.4 8.4 0 1 1 21 11.5z"/>
+        <path d="M8 9c1 3 3 5 6 6"/>
+    </svg>
+
+    WhatsApp
+
+</a>
 
 <script>
-const DB_KEY = "AFRITECK_POS_DATABASE_V1";
-let currentUser = null;
-let cart = [];
-let editingProductId = null;
 
-function loadDB(){
- try{return JSON.parse(localStorage.getItem(DB_KEY)) || {users:[]};}
- catch(e){return {users:[]};}
-}
-function saveDB(db){localStorage.setItem(DB_KEY,JSON.stringify(db));}
-function getUser(){
- const db=loadDB();
- return db.users.find(u=>u.id===currentUser);
-}
-function updateUser(updated){
- const db=loadDB();
- const i=db.users.findIndex(u=>u.id===currentUser);
- if(i>=0){db.users[i]=updated;saveDB(db);}
-}
-function money(n){return "R "+Number(n||0).toFixed(2);}
-function message(id,text,error=false){
- const el=document.getElementById(id);
- el.className=error?"notice error":"notice";
- el.textContent=text;
-}
-function clearMessage(id){document.getElementById(id).textContent="";}
+let currentLatitude = null;
+let currentLongitude = null;
 
-function showSignup(){
- document.getElementById("loginScreen").classList.add("hidden");
- document.getElementById("signupScreen").classList.remove("hidden");
-}
-function showLogin(){
- document.getElementById("signupScreen").classList.add("hidden");
- document.getElementById("loginScreen").classList.remove("hidden");
-}
-function hashPassword(password){
- return crypto.subtle.digest("SHA-256",new TextEncoder().encode(password))
- .then(buf=>Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,"0")).join(""));
-}
-function newId(){
- return Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+document.getElementById("year").textContent =
+    new Date().getFullYear();
+
+function toggleMenu(){
+
+    document.getElementById("navigation")
+        .classList.toggle("show");
+
 }
 
-document.getElementById("signupForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const name=regName.value.trim();
- const surname=regSurname.value.trim();
- const email=regEmail.value.trim().toLowerCase();
- const phone=regPhone.value.trim();
- const password=regPassword.value;
- if(password!==regConfirm.value)return message("signupMessage","Passwords do not match.",true);
- const db=loadDB();
- if(db.users.some(u=>u.email===email))return message("signupMessage","This email is already registered. Please log in.",true);
- const user={
-  id:newId(),name,surname,email,phone,
-  passwordHash:await hashPassword(password),
-  products:[],sales:[],
-  settings:{businessName:"AFRITECK",businessPhone:"",businessAddress:"",receiptWidth:"80"},
-  createdAt:new Date().toISOString()
- };
- db.users.push(user);
- saveDB(db);
- currentUser=user.id;
- enterApp();
-});
+function chooseRequest(type){
 
-document.getElementById("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const email=loginEmail.value.trim().toLowerCase();
- const password=loginPassword.value;
- const db=loadDB();
- const user=db.users.find(u=>u.email===email);
- if(!user)return message("loginMessage","Account not found. Please sign up first.",true);
- if(await hashPassword(password)!==user.passwordHash)
-  return message("loginMessage","Incorrect password. Please try again.",true);
- currentUser=user.id;
- enterApp();
-});
+    document.getElementById("requestType").value = type;
 
-function enterApp(){
- document.getElementById("signupScreen").classList.add("hidden");
- document.getElementById("loginScreen").classList.add("hidden");
- document.getElementById("app").classList.remove("hidden");
- cart=[];
- loadProfile();
- loadSettings();
- renderProducts();
- renderSales();
- renderCart();
-}
-function logout(){
- currentUser=null;
- cart=[];
- document.getElementById("app").classList.add("hidden");
- document.getElementById("loginScreen").classList.remove("hidden");
- loginPassword.value="";
- loginMessage.textContent="";
+    document.getElementById("rideOption")
+        .classList.toggle("active",type === "ride");
+
+    document.getElementById("parcelOption")
+        .classList.toggle("active",type === "parcel");
+
+    document.getElementById("parcelFields")
+        .classList.toggle("hidden",type !== "parcel");
+
+    document.getElementById("parcelName").required =
+        type === "parcel";
+
 }
 
-function loadProfile(){
- const u=getUser();
- if(!u)return;
- headerName.textContent=u.name+" "+u.surname;
- profileName.value=u.name;
- profileSurname.value=u.surname;
- profileEmail.value=u.email;
- profilePhone.value=u.phone;
-}
-document.getElementById("profileForm").addEventListener("submit",e=>{
- e.preventDefault();
- const u=getUser();
- const email=profileEmail.value.trim().toLowerCase();
- const db=loadDB();
- if(db.users.some(x=>x.email===email&&x.id!==u.id))
-  return message("accountMessage","That email address is already used by another account.",true);
- u.name=profileName.value.trim();
- u.surname=profileSurname.value.trim();
- u.email=email;
- u.phone=profilePhone.value.trim();
- updateUser(u);
- loadProfile();
- message("accountMessage","Your account information has been saved successfully.");
-});
+function getLocation(){
 
-document.getElementById("passwordForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const u=getUser();
- if(await hashPassword(currentPassword.value)!==u.passwordHash)
-  return message("passwordMessage","Your current password is incorrect.",true);
- if(newPassword.value!==confirmNewPassword.value)
-  return message("passwordMessage","Your new passwords do not match.",true);
- u.passwordHash=await hashPassword(newPassword.value);
- updateUser(u);
- passwordForm.reset();
- message("passwordMessage","Your password has been updated successfully.");
-});
+    const status =
+        document.getElementById("locationStatus");
 
-function showPage(id,btn){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
- if(btn)btn.classList.add("active");
- if(id==="products")renderProducts();
- if(id==="sales")renderSales();
- if(id==="account")loadProfile();
-}
+    const mapLink =
+        document.getElementById("pickupMap");
 
-function saveProduct(){
- const name=newProductName.value.trim();
- const cost=Number(newCost.value);
- const price=Number(newPrice.value);
- const stock=Number(newStock.value);
- if(!name||newCost.value===""||newPrice.value===""||newStock.value==="")
-  return alert("Please complete all product details.");
- if(cost<0||price<0||stock<0)return alert("Enter valid amounts.");
- const u=getUser();
- if(editingProductId){
-  const p=u.products.find(x=>x.id===editingProductId);
-  if(p)Object.assign(p,{name,cost,price,stock,barcode:newBarcode.value.trim()});
- }else{
-  u.products.push({id:newId(),name,cost,price,stock,barcode:newBarcode.value.trim()});
- }
- updateUser(u);
- editingProductId=null;
- newProductName.value=newBarcode.value=newCost.value=newPrice.value=newStock.value="";
- renderProducts();
- alert("Product saved.");
-}
-function renderProducts(){
- const u=getUser();if(!u)return;
- productBody.innerHTML="";
- u.products.forEach(p=>{
-  const tr=document.createElement("tr");
-  tr.innerHTML=`<td></td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${p.stock}</td><td></td>`;
-  tr.children[0].textContent=p.name;
-  const edit=document.createElement("button");
-  edit.className="small secondary";edit.textContent="EDIT";
-  edit.onclick=()=>{editingProductId=p.id;newProductName.value=p.name;newBarcode.value=p.barcode||"";newCost.value=p.cost;newPrice.value=p.price;newStock.value=p.stock;showPage("products");};
-  const del=document.createElement("button");
-  del.className="small danger";del.textContent="DELETE";
-  del.onclick=()=>{if(confirm("Delete this product?")){u.products=u.products.filter(x=>x.id!==p.id);updateUser(u);renderProducts();}};
-  tr.children[4].append(edit,del);
-  productBody.appendChild(tr);
- });
+    if(!navigator.geolocation){
+
+        status.textContent =
+            "Your device does not support GPS location detection.";
+
+        return;
+
+    }
+
+    status.textContent =
+        "Finding your current location. Please wait...";
+
+    navigator.geolocation.getCurrentPosition(
+
+        function(position){
+
+            currentLatitude =
+                position.coords.latitude;
+
+            currentLongitude =
+                position.coords.longitude;
+
+            const accuracy =
+                Math.round(position.coords.accuracy);
+
+            status.innerHTML =
+                "<strong style='color:#267c35'>Location detected successfully!</strong><br>" +
+                "Latitude: " + currentLatitude.toFixed(6) +
+                "<br>Longitude: " + currentLongitude.toFixed(6) +
+                "<br>Estimated GPS accuracy: " + accuracy + " metres.";
+
+            const mapURL =
+                "https://www.google.com/maps?q=" +
+                currentLatitude + "," + currentLongitude;
+
+            mapLink.href = mapURL;
+
+            mapLink.style.display = "inline-block";
+
+        },
+
+        function(error){
+
+            let message =
+                "Unable to detect your location.";
+
+            if(error.code === 1){
+
+                message =
+                    "Location permission was denied. Please allow location access in your browser settings.";
+
+            }else if(error.code === 2){
+
+                message =
+                    "Your location is unavailable. Please check your GPS settings.";
+
+            }else if(error.code === 3){
+
+                message =
+                    "Location request timed out. Please try again.";
+
+            }
+
+            status.textContent = message;
+
+        },
+
+        {
+            enableHighAccuracy:true,
+            timeout:20000,
+            maximumAge:0
+        }
+
+    );
+
 }
 
-function searchProduct(){
- const term=productSearch.value.trim().toLowerCase();
- if(!term)return;
- const u=getUser();
- const p=u.products.find(x=>x.name.toLowerCase().includes(term)||(x.barcode&&x.barcode===term));
- if(p){
-  itemName.value=p.name;itemCost.value=p.cost;itemPrice.value=p.price;
- }
-}
-function addToCart(){
- const name=itemName.value.trim();
- const qty=Number(itemQty.value);
- const cost=Number(itemCost.value);
- const price=Number(itemPrice.value);
- if(!name||!Number.isInteger(qty)||qty<1||itemCost.value===""||itemPrice.value==="")
-  return alert("Enter the item name, cost price, selling price and a valid quantity.");
- if(cost<0||price<0)return alert("Prices cannot be negative.");
- cart.push({id:newId(),name,qty,cost,price});
- itemName.value=itemCost.value=itemPrice.value="";
- itemQty.value=1;productSearch.value="";
- renderCart();
-}
-function renderCart(){
- cartBody.innerHTML="";
- cart.forEach(item=>{
-  const tr=document.createElement("tr");
-  const name=document.createElement("td");name.textContent=item.name;
-  const qty=document.createElement("td");qty.textContent=item.qty;
-  const price=document.createElement("td");price.textContent=money(item.price);
-  const total=document.createElement("td");total.textContent=money(item.price*item.qty);
-  const action=document.createElement("td");
-  const del=document.createElement("button");
-  del.className="small danger";del.textContent="X";
-  del.onclick=()=>{cart=cart.filter(x=>x.id!==item.id);renderCart();};
-  action.appendChild(del);
-  tr.append(name,qty,price,total,action);
-  cartBody.appendChild(tr);
- });
- updateTotals();
-}
-function calculate(){
- const subtotal=cart.reduce((s,x)=>s+x.qty*x.price,0);
- const discount=Math.min(subtotal,Math.max(0,Number(document.getElementById("discount").value)||0));
- const vatRate=Math.max(0,Number(document.getElementById("vat").value)||0);
- const vat=(subtotal-discount)*vatRate/100;
- return {subtotal,discount,vat,total:subtotal-discount+vat};
-}
-function updateTotals(){
- const t=calculate();
- grandTotal.textContent=money(t.total);
- const received=Number(moneyReceived.value)||0;
- changeAmount.textContent=money(Math.max(0,received-t.total));
-}
-function paymentChanged(){
- const cash=paymentMethod.value==="Cash";
- cashFields.classList.toggle("hidden",!cash);
- nonCashFields.classList.toggle("hidden",cash);
-}
-function clearCart(){
- if(cart.length&&!confirm("Clear all items from the cart?"))return;
- cart=[];discount.value=0;vat.value=0;moneyReceived.value=0;
- customerName.value=customerPhone.value=paymentReference.value="";
- renderCart();
-}
+document.getElementById("destination").addEventListener(
+    "input",
+    function(){
 
-function completeSale(){
- if(!cart.length)return alert("Please add items to the sale first.");
- const t=calculate();
- const method=paymentMethod.value;
- if(method==="Cash"&&Number(moneyReceived.value)<t.total)
-  return alert("The money received is not enough to complete this sale.");
- if(method!=="Cash"&&!confirm("Have you confirmed that this payment was received?"))return;
- const u=getUser();
- for(const item of cart){
-  const p=u.products.find(x=>x.name.toLowerCase()===item.name.toLowerCase());
-  if(p&&p.stock<item.qty)return alert("Insufficient stock for "+item.name);
- }
- const receipt={
-  id:"AFR-"+Date.now(),
-  date:new Date().toISOString(),
-  customer:customerName.value.trim()||"Walk-in Customer",
-  phone:customerPhone.value.trim(),
-  payment:method,
-  reference:paymentReference.value.trim(),
-  items:cart.map(x=>({...x})),
-  subtotal:t.subtotal,discount:t.discount,vat:t.vat,total:t.total,
-  received:method==="Cash"?Number(moneyReceived.value):t.total,
-  change:method==="Cash"?Number(moneyReceived.value)-t.total:0,
-  profit:cart.reduce((s,x)=>s+(x.price-x.cost)*x.qty,0)-t.discount
- };
- cart.forEach(item=>{
-  const p=u.products.find(x=>x.name.toLowerCase()===item.name.toLowerCase());
-  if(p)p.stock-=item.qty;
- });
- u.sales.push(receipt);
- updateUser(u);
- renderProducts();
- renderSales();
- printReceipt(receipt);
- clearCart();
- alert("Sale completed successfully.");
-}
+        const destination = this.value.trim();
 
-function renderSales(){
- const u=getUser();if(!u)return;
- salesBody.innerHTML="";
- let revenue=0,profit=0;
- [...u.sales].reverse().forEach(s=>{
-  revenue+=s.total;profit+=s.profit||0;
-  const tr=document.createElement("tr");
-  [s.id,new Date(s.date).toLocaleString(),s.customer,s.payment,money(s.total)].forEach(v=>{
-   const td=document.createElement("td");td.textContent=v;tr.appendChild(td);
-  });
-  const td=document.createElement("td");
-  const btn=document.createElement("button");
-  btn.textContent="REPRINT";btn.className="small";
-  btn.onclick=()=>printReceipt(s);
-  td.appendChild(btn);tr.appendChild(td);
-  salesBody.appendChild(tr);
- });
- salesCount.textContent=u.sales.length;
- salesRevenue.textContent=money(revenue);
- salesProfit.textContent=money(profit);
-}
-function exportSales(){
- const u=getUser();
- const rows=[["Receipt","Date","Customer","Payment","Total","Profit"]];
- u.sales.forEach(s=>rows.push([s.id,s.date,s.customer,s.payment,s.total,s.profit||0]));
- const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
- const blob=new Blob([csv],{type:"text/csv"});
- const a=document.createElement("a");
- a.href=URL.createObjectURL(blob);a.download="AFRITECK-sales.csv";a.click();
- URL.revokeObjectURL(a.href);
-}
+        const mapLink =
+            document.getElementById("destinationMap");
 
-function loadSettings(){
- const s=getUser().settings;
- businessName.value=s.businessName||"AFRITECK";
- businessPhone.value=s.businessPhone||"";
- businessAddress.value=s.businessAddress||"";
- receiptWidth.value=s.receiptWidth||"80";
-}
-function saveSettings(){
- const u=getUser();
- u.settings={businessName:businessName.value.trim(),businessPhone:businessPhone.value.trim(),businessAddress:businessAddress.value.trim(),receiptWidth:receiptWidth.value};
- updateUser(u);
- alert("Business settings saved.");
-}
+        if(destination){
 
-function printReceipt(s){
- const u=getUser(),settings=u.settings||{};
- const width=settings.receiptWidth||"80";
- const rows=s.items.map(x=>`
- <tr><td>${escapeHTML(x.name)}<br><small>${x.qty} x ${money(x.price)}</small></td>
- <td>${money(x.qty*x.price)}</td></tr>`).join("");
- const w=window.open("","_blank","width=450,height=700");
- if(!w)return alert("Please allow pop-ups to print your receipt.");
- w.document.write(`<!DOCTYPE html><html><head><title>Receipt ${s.id}</title>
- <style>
- @page{size:${width}mm auto;margin:3mm}
- body{font-family:Arial,sans-serif;width:${width-8}mm;margin:auto;font-size:12px}
- h2{text-align:center;font-size:17px;margin-bottom:3px}
- p{text-align:center;margin:4px 0}
- table{width:100%;border-collapse:collapse}
- td{padding:6px 0;border-bottom:1px dashed #aaa}
- .right{text-align:right}.total{font-weight:bold;font-size:16px}
- .center{text-align:center}
- </style></head><body>
- <h2>${escapeHTML(settings.businessName||"AFRITECK")}</h2>
- <p>${escapeHTML(settings.businessAddress||"")}</p>
- <p>${escapeHTML(settings.businessPhone||"")}</p>
- <hr>
- <p>RECEIPT</p>
- <p>${escapeHTML(s.id)}</p>
- <p>${new Date(s.date).toLocaleString()}</p>
- <p>Customer: ${escapeHTML(s.customer)}</p>
- <table>${rows}</table>
- <table>
- <tr><td>Subtotal</td><td class="right">${money(s.subtotal)}</td></tr>
- <tr><td>Discount</td><td class="right">${money(s.discount)}</td></tr>
- <tr><td>VAT</td><td class="right">${money(s.vat)}</td></tr>
- <tr class="total"><td>TOTAL</td><td class="right">${money(s.total)}</td></tr>
- <tr><td>Payment</td><td class="right">${escapeHTML(s.payment)}</td></tr>
- <tr><td>Received</td><td class="right">${money(s.received)}</td></tr>
- <tr><td>Change</td><td class="right">${money(s.change)}</td></tr>
- </table>
- <hr><p class="center">Thank you for shopping with us!</p>
- <script>window.onload=()=>window.print();<\/script>
- </body></html>`);
- w.document.close();
-}
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
+            mapLink.href =
+                "https://www.google.com/maps/search/?api=1&query=" +
+                encodeURIComponent(destination + ", Jozini, South Africa");
 
-// Start at the sign-up page for new users.
-if(loadDB().users.length){
- showLogin();
-}else{
- showSignup();
-}
+            mapLink.style.display = "inline-block";
+
+        }else{
+
+            mapLink.style.display = "none";
+
+        }
+
+    }
+);
+
+document.getElementById("bookingForm").addEventListener(
+    "submit",
+    function(event){
+
+        event.preventDefault();
+
+        const type =
+            document.getElementById("requestType").value;
+
+        const name =
+            document.getElementById("customerName").value.trim();
+
+        const phone =
+            document.getElementById("customerPhone").value.trim();
+
+        const pickup =
+            document.getElementById("pickupAddress").value.trim();
+
+        const destination =
+            document.getElementById("destination").value.trim();
+
+        const notes =
+            document.getElementById("notes").value.trim();
+
+        const parcel =
+            document.getElementById("parcelName").value.trim();
+
+        const recipient =
+            document.getElementById("recipient").value.trim();
+
+        const recipientPhone =
+            document.getElementById("recipientPhone").value.trim();
+
+        if(!name || !phone || !destination){
+
+            alert("Please complete all required booking information.");
+
+            return;
+
+        }
+
+        if(!/^[0-9+\s()-]{7,20}$/.test(phone)){
+
+            alert("Please enter a valid cellphone number.");
+
+            return;
+
+        }
+
+        if(type === "parcel" && !parcel){
+
+            alert("Please enter the name or description of your parcel.");
+
+            return;
+
+        }
+
+        if(currentLatitude === null || currentLongitude === null){
+
+            const proceed = confirm(
+                "Your GPS location has not been detected. " +
+                "You can still submit your booking using your pickup address. " +
+                "Would you like to continue?"
+            );
+
+            if(!proceed){
+
+                return;
+
+            }
+
+        }
+
+        let message =
+            "JOZINI UBER - NEW BOOKING REQUEST\n\n" +
+
+            "REQUEST TYPE: " +
+            (type === "ride" ? "PERSONAL RIDE" : "PARCEL DELIVERY") +
+
+            "\n\nCUSTOMER DETAILS\n" +
+
+            "Name: " + name +
+            "\nPhone: " + phone +
+
+            "\n\nPICKUP INFORMATION\n" +
+
+            "Pickup Address: " +
+            (pickup || "Not provided");
+
+        if(currentLatitude !== null){
+
+            message +=
+                "\nGPS Latitude: " + currentLatitude +
+                "\nGPS Longitude: " + currentLongitude +
+                "\nGoogle Maps Pickup: https://www.google.com/maps?q=" +
+                currentLatitude + "," + currentLongitude;
+
+        }else{
+
+            message += "\nGPS Location: Not available";
+
+        }
+
+        message +=
+            "\n\nDESTINATION\n" +
+            destination +
+            "\nGoogle Maps Destination: https://www.google.com/maps/search/?api=1&query=" +
+            encodeURIComponent(destination + ", Jozini, South Africa");
+
+        if(type === "parcel"){
+
+            message +=
+                "\n\nPARCEL DETAILS" +
+                "\nParcel Name / Description: " + parcel +
+                "\nRecipient Name: " + (recipient || "Not provided") +
+                "\nRecipient Phone: " + (recipientPhone || "Not provided");
+
+        }
+
+        message +=
+            "\n\nADDITIONAL INSTRUCTIONS\n" +
+            (notes || "None") +
+
+            "\n\nPlease confirm availability and booking details.";
+
+        const whatsappURL =
+            "https://wa.me/27842180202?text=" +
+            encodeURIComponent(message);
+
+        window.open(whatsappURL,"_blank");
+
+    }
+
+);
+
 </script>
+
 </body>
 </html>
