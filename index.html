@@ -11,7 +11,7 @@
 <body>
 <header><div><h1>JOZINI <span>UBER</span></h1><small>Ride & Parcel Transport</small></div><nav><button class="active" data-page="book">Book a ride</button><button data-page="history">My bookings</button><button data-page="cancel">Cancel booking</button></nav></header>
 <main>
-<section class="hero"><h2>Your journey starts here.</h2><p>Affordable local rides and parcel transport around Jozini. From R15.</p></section>
+<section class="hero"><h2>Your journey starts here.</h2><p>Affordable local rides and parcel transport around Jozini. From R30.</p></section>
 <section id="book" class="page">
 <div class="layout">
 <div class="panel">
@@ -39,7 +39,8 @@
 </div>
 <div id="routeStatus" class="notice" role="status">Enter your pickup and destination to calculate your price.</div>
 <div class="actions"><button class="btn secondary" type="button" id="calculate">Calculate distance & price</button><button class="btn" type="button" id="locate">Use my location</button></div>
-<div class="quote"><div class="quote-top"><div><small>ESTIMATED TOTAL</small><div id="price" class="price">R0.00</div></div><div><small>ROAD DISTANCE</small><div id="distance" style="font-size:23px;font-weight:bold">— km</div></div></div><p>Minimum R15.00. Longer trips: actual road distance × R15 per km, rounded to cents.</p></div>
+<div class="field" style="margin-top:15px"><label for="surge">Demand pricing (operator setting)</label><select id="surge"><option value="1">Normal fare × 1</option><option value="1.5">High demand × 1.5</option><option value="2">Very high demand × 2</option><option value="3">Exceptional demand × 3</option></select><small>Test control: use normal fare unless the operator has announced a multiplier.</small></div>
+<div class="quote"><div class="quote-top"><div><small>ESTIMATED TOTAL</small><div id="price" class="price">R0.00</div></div><div><small>ROAD DISTANCE</small><div id="distance" style="font-size:23px;font-weight:bold">— km</div><small id="duration">— min</small></div></div><p>Base R5 + R7/km + R0.80/min. Minimum R30 before demand multiplier.</p><p id="fareBreakdown" aria-live="polite">Calculate your route to see the fare breakdown.</p></div>
 <div class="actions"><button id="confirm" class="btn" type="submit" disabled>Confirm & send to WhatsApp</button><button class="btn danger" type="button" id="clear">Cancel / clear request</button></div>
 <div id="bookingResult" role="status"></div>
 </form></div>
@@ -62,6 +63,23 @@
 'use strict';
 /* Replace this with your restricted Google Maps JavaScript API key. */
 const WHATSAPP_NUMBER='27842180202';
+/* Jozini Uber operator fare settings, in South African rand. */
+const FARE=Object.freeze({base:5,perKm:7,perMinute:0.80,minimum:30});
+function calculateFare(km,minutes,multiplier=1){
+ if(!Number.isFinite(km)||!Number.isFinite(minutes)||km<0||minutes<0||![1,1.5,2,3].includes(multiplier))throw new Error('Invalid fare inputs');
+ const raw=FARE.base+km*FARE.perKm+minutes*FARE.perMinute;
+ const normal=Math.max(FARE.minimum,raw);
+ return {base:FARE.base,distanceCharge:km*FARE.perKm,timeCharge:minutes*FARE.perMinute,normal,multiplier,total:Math.round(normal*multiplier*100)/100};
+}
+function fareDescription(f){return 'Base '+money(f.base)+' + distance '+money(f.distanceCharge)+' + time '+money(f.timeCharge)+' = '+money(f.base+f.distanceCharge+f.timeCharge)+'; minimum '+money(FARE.minimum)+'; normal fare '+money(f.normal)+' × '+f.multiplier+' = '+money(f.total);}
+function updateFare(){
+ if(!route)return;
+ const fare=calculateFare(route.km,route.minutes,Number($('surge').value));
+ route.fare=fare;route.amount=fare.total;
+ $('price').textContent=money(fare.total);
+ $('fareBreakdown').textContent=fareDescription(fare);
+}
+
 function sendWA(message){const url='https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message);window.location.assign(url);}
 function pointText(r,i){return r.coords?.[i]?.join(',')||(i===0?r.from:r.to);}
 function googleUrl(destination,origin=null,navigate=false){const p=new URLSearchParams({api:'1',destination,travelmode:'driving'});if(origin)p.set('origin',origin);if(navigate)p.set('dir_action','navigate');return 'https://www.google.com/maps/dir/?'+p.toString();}
@@ -79,13 +97,14 @@ function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.to
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>page(b.dataset.page));
 function setType(t){serviceType=t;document.querySelectorAll('.type').forEach(b=>b.classList.toggle('active',b.dataset.type===t));$('parcelFields').classList.toggle('hidden',t==='ride');['parcelName','recipient','recipientPhone','recipientEmail'].forEach(id=>{$(id).required=t!=='ride'});}
 document.querySelectorAll('.type').forEach(b=>b.onclick=()=>setType(b.dataset.type));
-function resetRoute(){routeSequence++;route=null;$('confirm').disabled=true;['previewGoogle','startPickup','startDestination'].forEach(id=>$(id).disabled=true);$('price').textContent='R0.00';$('distance').textContent='— km';if(directions)directions.setDirections({routes:[]});status('routeStatus','Enter your pickup and destination to calculate your price.')}
+function resetRoute(){routeSequence++;route=null;$('confirm').disabled=true;['previewGoogle','startPickup','startDestination'].forEach(id=>$(id).disabled=true);$('price').textContent='R0.00';$('distance').textContent='— km';$('duration').textContent='— min';$('fareBreakdown').textContent='Calculate your route to see the fare breakdown.';if(directions)directions.setDirections({routes:[]});status('routeStatus','Enter your pickup and destination to calculate your price.')}
 function mapFailure(){status('mapStatus','Map service unavailable.',true)}
 function calculate(){status('routeStatus','Loading road routing service...',true)}
 $('calculate').onclick=calculate;
 ['pickup','destination'].forEach(id=>$(id).addEventListener('input',resetRoute));
 $('clear').onclick=()=>{ $('bookingForm').reset();setType('ride');resetRoute();$('bookingResult').innerHTML='';};
-$('bookingForm').onsubmit=e=>{e.preventDefault();if(!route){status('routeStatus','Calculate your route first.',true);return}const bookings=getBookings();const id='JUZ-'+Date.now().toString(36).toUpperCase();const booking={id,type:serviceType,name:$('first').value.trim()+' '+$('last').value.trim(),phone:$('phone').value,email:$('email').value,from:route.from,to:route.to,km:route.km,amount:route.amount,coords:route.coords,date:new Date().toLocaleString('en-ZA'),state:'WhatsApp prepared',parcel:serviceType==='ride'?null:{description:$('parcelName').value.trim(),recipient:$('recipient').value.trim(),phone:$('recipientPhone').value,email:$('recipientEmail').value}};bookings.unshift(booking);saveBookings(bookings);const mapLink=driverMap(route);const pickupLink=driverStart(route,0),destinationLink=driverStart(route,1);const message='JOZINI UBER - NEW TRANSPORT REQUEST\nReference: '+id+'\nType: '+names[serviceType]+'\nCustomer: '+booking.name+'\nCellphone: '+booking.phone+'\nEmail: '+booking.email+'\nPickup: '+route.from+'\nDestination: '+route.to+'\nDistance: '+route.km.toFixed(2)+' km\nFare: '+money(route.amount)+(booking.parcel?'\nItem / parcel: '+booking.parcel.description+'\nRecipient: '+booking.parcel.recipient+'\nRecipient cellphone: '+booking.parcel.phone+'\nRecipient email: '+booking.parcel.email:'')+'\nDriver route preview: '+mapLink+'\nSTART navigation to pickup: '+pickupLink+'\nSTART navigation to destination: '+destinationLink;sendWA(message);$('bookingResult').innerHTML='<div class="notice"><strong>WhatsApp message prepared.</strong><br>Reference: '+escapeText(id)+'<br>Total: '+money(booking.amount)+'<br>Press Send in WhatsApp to submit your request.<br><a target="_blank" rel="noopener" href="'+escapeText(mapLink)+'">Open driver route map</a></div>';$('confirm').disabled=true;};
+$('surge').addEventListener('change',updateFare);
+$('bookingForm').onsubmit=e=>{e.preventDefault();if(!route){status('routeStatus','Calculate your route first.',true);return}const bookings=getBookings();const id='JUZ-'+Date.now().toString(36).toUpperCase();const booking={id,type:serviceType,name:$('first').value.trim()+' '+$('last').value.trim(),phone:$('phone').value,email:$('email').value,from:route.from,to:route.to,km:route.km,minutes:route.minutes,fare:route.fare,amount:route.amount,coords:route.coords,date:new Date().toLocaleString('en-ZA'),state:'WhatsApp prepared',parcel:serviceType==='ride'?null:{description:$('parcelName').value.trim(),recipient:$('recipient').value.trim(),phone:$('recipientPhone').value,email:$('recipientEmail').value}};bookings.unshift(booking);saveBookings(bookings);const mapLink=driverMap(route);const pickupLink=driverStart(route,0),destinationLink=driverStart(route,1);const message='JOZINI UBER - NEW TRANSPORT REQUEST\nReference: '+id+'\nType: '+names[serviceType]+'\nCustomer: '+booking.name+'\nCellphone: '+booking.phone+'\nEmail: '+booking.email+'\nPickup: '+route.from+'\nDestination: '+route.to+'\nDistance: '+route.km.toFixed(2)+' km\nFare: '+money(route.amount)+(booking.parcel?'\nItem / parcel: '+booking.parcel.description+'\nRecipient: '+booking.parcel.recipient+'\nRecipient cellphone: '+booking.parcel.phone+'\nRecipient email: '+booking.parcel.email:'')+'\nDriver route preview: '+mapLink+'\nSTART navigation to pickup: '+pickupLink+'\nSTART navigation to destination: '+destinationLink;sendWA(message);$('bookingResult').innerHTML='<div class="notice"><strong>WhatsApp message prepared.</strong><br>Reference: '+escapeText(id)+'<br>Total: '+money(booking.amount)+'<br>Press Send in WhatsApp to submit your request.<br><a target="_blank" rel="noopener" href="'+escapeText(mapLink)+'">Open driver route map</a></div>';$('confirm').disabled=true;};
 function renderBookings(){const list=getBookings();$('bookingList').innerHTML=list.length?list.map(b=>'<div class="booking"><h3>'+escapeText(b.id)+'</h3><span class="status '+(b.state==='Cancelled'?'cancelled':'')+'">'+escapeText(b.state)+'</span><p>'+escapeText(names[b.type])+' • '+escapeText(b.date)+'</p><p>'+escapeText(b.from)+' → '+escapeText(b.to)+'</p><p>'+Number(b.km).toFixed(2)+' km • <strong>'+money(Number(b.amount))+'</strong></p>'+(b.state==='Cancelled'?'':'<div class="actions"><a class="btn secondary" target="_blank" rel="noopener" href="'+escapeText(driverMap(b))+'">View route</a><a class="btn" target="_blank" rel="noopener" href="'+escapeText(driverStart(b,0))+'">Start to pickup</a><a class="btn" target="_blank" rel="noopener" href="'+escapeText(driverStart(b,1))+'">Start to destination</a></div>')+(b.state==='Cancelled'?'':'<button class="btn danger" data-cancel="'+escapeText(b.id)+'">Cancel booking</button>')+'</div>').join(''):'<p class="muted">No bookings found on this device.</p>';document.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{$('cancelRef').value=b.dataset.cancel;page('cancel')});}
 $('cancelForm').onsubmit=e=>{e.preventDefault();const list=getBookings(),ref=$('cancelRef').value.trim().toUpperCase(),name=$('cancelName').value.trim().toLowerCase(),phone=$('cancelPhone').value,email=$('cancelEmail').value.trim().toLowerCase();const b=list.find(x=>x.id===ref&&x.name.toLowerCase()===name&&x.phone===phone&&x.email.toLowerCase()===email);const reason=$('cancelReason').value;if(b){b.state='Cancelled';b.cancellation={name,phone,email,reason,date:new Date().toLocaleString('en-ZA')};saveBookings(list);}const message='JOZINI UBER - CANCELLATION REQUEST\nReference: '+(ref||'Not supplied')+'\nName: '+$('cancelName').value.trim()+'\nCellphone: '+phone+'\nEmail: '+email+'\nReason: '+reason+'\nPlease confirm cancellation.';sendWA(message);status('cancelResult','WhatsApp opened with your cancellation. Press Send to submit it.');$('cancelForm').reset();};
 </script>
@@ -153,15 +172,16 @@ $('cancelForm').onsubmit=e=>{e.preventDefault();const list=getBookings(),ref=$('
      const data=await response.json();
      if(current!==seq||token!==routeSequence)return;
      if(data.code!=='Ok'||!data.routes?.length)throw Error('No driving route found');
-     const r=data.routes[0],km=r.distance/1000,amount=Math.max(1500,Math.round(km*1500))/100;
-     route={from:a,to:b,km,amount,coords:[from,to]};
+     const r=data.routes[0],km=r.distance/1000,minutes=r.duration/60;
+     route={from:a,to:b,km,minutes,coords:[from,to]};
+     updateFare();
      $('distance').textContent=km.toFixed(2)+' km';
-     $('price').textContent=money(amount);
+     $('duration').textContent=minutes.toFixed(1)+' min';
      $('confirm').disabled=false;
      $('previewGoogle').disabled=false;$('previewGoogle').onclick=()=>window.open(driverMap(route),'_blank','noopener');
      $('startPickup').disabled=false;$('startPickup').onclick=()=>window.open(driverStart(route,0),'_blank','noopener');
      $('startDestination').disabled=false;$('startDestination').onclick=()=>window.open(driverStart(route,1),'_blank','noopener');
-     status('routeStatus','Road route found. Estimated time: '+Math.ceil(r.duration/60)+' minutes. Fare calculated by Jozini Uber.');
+     status('routeStatus','Road route found. Estimated time: '+minutes.toFixed(1)+' minutes. Fare calculated by Jozini Uber.');
      if(testMap&&layer){
        layer.clearLayers();
        L.marker(from).addTo(layer).bindPopup('PICKUP: '+escapeText(a)).openPopup();
