@@ -6,7 +6,7 @@
 <title>Jozini Uber | Ride & Parcel</title>
 <style>
 :root{--green:#08783f;--dark:#101914;--soft:#edf8f1;--line:#dce5df;--muted:#647168;--red:#c73535}*{box-sizing:border-box}body{margin:0;background:#f4f7f5;color:var(--dark);font-family:Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}header{background:#101914;color:white;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}header h1{margin:0;font-size:25px}header h1 span{color:#45d98b}header small{color:#b9c9bf}nav{display:flex;gap:8px;flex-wrap:wrap}nav button{background:transparent;border:1px solid #526459;color:white;padding:10px 15px;border-radius:8px}nav button.active{background:var(--green);border-color:var(--green)}main{max-width:1180px;margin:auto;padding:24px 16px}h2,h3{margin:0 0 10px}.muted{color:var(--muted);line-height:1.5}.hero{padding:28px;background:var(--green);color:white;border-radius:18px;margin-bottom:20px}.hero h2{font-size:clamp(25px,5vw,40px)}.hero p{margin-bottom:0}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}.type{border:1px solid var(--line);background:white;border-radius:10px;padding:14px 6px;color:var(--dark);font-size:14px}.type.active{border:2px solid var(--green);background:var(--soft);color:var(--green);font-weight:bold}.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.wide{grid-column:1/-1}label{font-size:13px;font-weight:bold}input,select{width:100%;padding:13px 10px;border:1px solid #cbd7ce;border-radius:8px;background:white;color:#17231b;min-width:0}input:focus{outline:2px solid #8bdbad;border-color:var(--green)}.section-title{font-size:16px;margin:20px 0 12px}.map{height:350px;border-radius:12px;overflow:hidden;background:#e8efe9;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);position:relative}.map-message{padding:20px}.map-message strong{display:block;color:var(--dark);margin-bottom:10px}.map-message code{word-break:break-all}.quote{background:#101914;color:white;border-radius:12px;padding:20px;margin-top:15px}.quote-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.price{font-size:36px;font-weight:bold;color:#70e5a0}.quote p{color:#d2dfd6;font-size:14px;line-height:1.5;margin-bottom:0}.actions{display:flex;gap:9px;margin-top:15px;flex-wrap:wrap}.btn{border:0;background:var(--green);color:white;border-radius:9px;padding:13px 16px;font-weight:bold}.btn.secondary{background:#e9f2ec;color:#174d2e}.btn.danger{background:#fff0ef;color:var(--red);border:1px solid #efc4c1}.btn:disabled{opacity:.5;cursor:not-allowed}.notice{padding:12px;border-radius:8px;background:#edf8f1;color:#185735;font-size:14px;margin:12px 0;line-height:1.5}.notice.error{background:#fff0ef;color:#a12727}.hidden{display:none!important}.booking{border:1px solid var(--line);padding:16px;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}.booking h3{font-size:17px}.booking p{margin:7px 0;color:var(--muted);font-size:14px}.status{display:inline-block;padding:5px 9px;border-radius:15px;background:#e7f6ec;color:#126a38;font-size:12px}.status.cancelled{background:#fff0ef;color:#a12727}footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}.pac-container{z-index:9999!important}@media(max-width:760px){.layout{grid-template-columns:1fr}.panel{padding:16px}.map{height:290px}header{padding:15px}main{padding:16px 12px}.types{gap:5px}.type{font-size:12px;padding:13px 3px}}@media(max-width:350px){.fields{grid-template-columns:1fr}.wide{grid-column:auto}}
-</style>
+ .map.fullscreen{position:fixed!important;inset:8px!important;width:auto!important;height:auto!important;z-index:9000;background:white}#fullMap.mapExit{position:fixed;top:18px;right:18px;z-index:9001}#map{display:block} .btn:disabled{cursor:not-allowed} </style>
 </head>
 <body>
 <header><div><h1>JOZINI <span>UBER</span></h1><small>Ride & Parcel Transport</small></div><nav><button class="active" data-page="book">Book a ride</button><button data-page="history">My bookings</button><button data-page="cancel">Cancel booking</button></nav></header>
@@ -39,13 +39,13 @@
 </div>
 <div id="routeStatus" class="notice" role="status">Enter your pickup and destination to calculate your price.</div>
 <div class="actions"><button class="btn secondary" type="button" id="calculate">Calculate distance & price</button><button class="btn" type="button" id="locate">Use my location</button></div>
-<div class="quote"><div class="quote-top"><div><small>ESTIMATED TOTAL</small><div id="price" class="price">R0.00</div></div><div><small>ROAD DISTANCE</small><div id="distance" style="font-size:23px;font-weight:bold">— km</div></div></div><p>Minimum R15.00 for up to 1 km. Longer trips: R15 per km, rounded up to the next whole kilometre.</p></div>
+<div class="quote"><div class="quote-top"><div><small>ESTIMATED TOTAL</small><div id="price" class="price">R0.00</div></div><div><small>ROAD DISTANCE</small><div id="distance" style="font-size:23px;font-weight:bold">— km</div></div></div><p>Minimum R15.00. Longer trips: actual road distance × R15 per km, rounded to cents.</p></div>
 <div class="actions"><button id="confirm" class="btn" type="submit" disabled>Confirm & send to WhatsApp</button><button class="btn danger" type="button" id="clear">Cancel / clear request</button></div>
 <div id="bookingResult" role="status"></div>
 </form></div>
 <div class="panel"><h2>Live route map</h2><p class="muted">Search for your locations. Your route appears here without leaving Jozini Uber. The driver receives a route link in WhatsApp.</p>
 <div id="map" class="map"><div class="map-message"><strong>Loading embedded map</strong>The free map will appear here when the map library loads.</div></div>
-<div class="notice" id="mapStatus">Loading embedded map...</div>
+<div class="notice" id="mapStatus">Loading embedded map...</div><div class="actions"><button type="button" class="btn secondary" id="fullMap">Full map</button><button type="button" class="btn" id="previewGoogle" disabled>View route in Google Maps</button><button type="button" class="btn" id="startPickup" disabled>Start navigation to pickup</button><button type="button" class="btn" id="startDestination" disabled>Start navigation to destination</button></div><p class="muted">Driver: navigate to pickup first, then start navigation to destination. Google Maps may open separately for voice guidance.</p>
 <h3 class="section-title">Areas we aim to serve</h3><p class="muted">Jozini, Mbazwana, Manguzi, Ingwavuma, Hluhluwe and surrounding areas. Actual service coverage must be confirmed by the operator.</p>
 </div></div></section>
 <section id="history" class="page hidden"><div class="panel"><h2>My bookings</h2><p class="muted">Local copies on this device. Sending requires pressing Send in WhatsApp.</p><div id="bookingList"></div></div></section>
@@ -63,7 +63,10 @@
 /* Replace this with your restricted Google Maps JavaScript API key. */
 const WHATSAPP_NUMBER='27842180202';
 function sendWA(message){const url='https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message);window.location.assign(url);}
-function driverMap(r){return r.coords ? 'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(r.coords[0].join(','))+'&destination='+encodeURIComponent(r.coords[1].join(','))+'&travelmode=driving' : 'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(r.from)+'&destination='+encodeURIComponent(r.to)+'&travelmode=driving';}
+function pointText(r,i){return r.coords?.[i]?.join(',')||(i===0?r.from:r.to);}
+function googleUrl(destination,origin=null,navigate=false){const p=new URLSearchParams({api:'1',destination,travelmode:'driving'});if(origin)p.set('origin',origin);if(navigate)p.set('dir_action','navigate');return 'https://www.google.com/maps/dir/?'+p.toString();}
+function driverMap(r){return googleUrl(pointText(r,1),pointText(r,0));}
+function driverStart(r,i){return googleUrl(pointText(r,i),null,true);}
 const $ = id => document.getElementById(id);
 let serviceType='ride',map=null,directions=null,route=null,autoPickup=null,autoDestination=null,geocoder=null,routeSequence=0;
 const names={ride:'Passenger only',item:'Passenger + item',parcel:'Send parcel'};
@@ -76,14 +79,14 @@ function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.to
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>page(b.dataset.page));
 function setType(t){serviceType=t;document.querySelectorAll('.type').forEach(b=>b.classList.toggle('active',b.dataset.type===t));$('parcelFields').classList.toggle('hidden',t==='ride');['parcelName','recipient','recipientPhone','recipientEmail'].forEach(id=>{$(id).required=t!=='ride'});}
 document.querySelectorAll('.type').forEach(b=>b.onclick=()=>setType(b.dataset.type));
-function resetRoute(){routeSequence++;route=null;$('confirm').disabled=true;$('price').textContent='R0.00';$('distance').textContent='— km';if(directions)directions.setDirections({routes:[]});status('routeStatus','Enter your pickup and destination to calculate your price.')}
+function resetRoute(){routeSequence++;route=null;$('confirm').disabled=true;['previewGoogle','startPickup','startDestination'].forEach(id=>$(id).disabled=true);$('price').textContent='R0.00';$('distance').textContent='— km';if(directions)directions.setDirections({routes:[]});status('routeStatus','Enter your pickup and destination to calculate your price.')}
 function mapFailure(){status('mapStatus','Map service unavailable.',true)}
 function calculate(){status('routeStatus','Loading road routing service...',true)}
 $('calculate').onclick=calculate;
 ['pickup','destination'].forEach(id=>$(id).addEventListener('input',resetRoute));
 $('clear').onclick=()=>{ $('bookingForm').reset();setType('ride');resetRoute();$('bookingResult').innerHTML='';};
-$('bookingForm').onsubmit=e=>{e.preventDefault();if(!route){status('routeStatus','Calculate your route first.',true);return}const bookings=getBookings();const id='JUZ-'+Date.now().toString(36).toUpperCase();const booking={id,type:serviceType,name:$('first').value.trim()+' '+$('last').value.trim(),phone:$('phone').value,email:$('email').value,from:route.from,to:route.to,km:route.km,amount:route.amount,date:new Date().toLocaleString('en-ZA'),state:'WhatsApp prepared',parcel:serviceType==='ride'?null:{description:$('parcelName').value.trim(),recipient:$('recipient').value.trim(),phone:$('recipientPhone').value,email:$('recipientEmail').value}};bookings.unshift(booking);saveBookings(bookings);const mapLink=driverMap(route);const message='JOZINI UBER - NEW TRANSPORT REQUEST\nReference: '+id+'\nType: '+names[serviceType]+'\nCustomer: '+booking.name+'\nCellphone: '+booking.phone+'\nEmail: '+booking.email+'\nPickup: '+route.from+'\nDestination: '+route.to+'\nDistance: '+route.km.toFixed(2)+' km\nFare: '+money(route.amount)+(booking.parcel?'\nItem / parcel: '+booking.parcel.description+'\nRecipient: '+booking.parcel.recipient+'\nRecipient cellphone: '+booking.parcel.phone+'\nRecipient email: '+booking.parcel.email:'')+'\nDriver route map: '+mapLink;sendWA(message);$('bookingResult').innerHTML='<div class="notice"><strong>WhatsApp message prepared.</strong><br>Reference: '+escapeText(id)+'<br>Total: '+money(booking.amount)+'<br>Press Send in WhatsApp to submit your request.<br><a target="_blank" rel="noopener" href="'+escapeText(mapLink)+'">Open driver route map</a></div>';$('confirm').disabled=true;};
-function renderBookings(){const list=getBookings();$('bookingList').innerHTML=list.length?list.map(b=>'<div class="booking"><h3>'+escapeText(b.id)+'</h3><span class="status '+(b.state==='Cancelled'?'cancelled':'')+'">'+escapeText(b.state)+'</span><p>'+escapeText(names[b.type])+' • '+escapeText(b.date)+'</p><p>'+escapeText(b.from)+' → '+escapeText(b.to)+'</p><p>'+Number(b.km).toFixed(2)+' km • <strong>'+money(Number(b.amount))+'</strong></p>'+(b.state==='Cancelled'?'':'<button class="btn danger" data-cancel="'+escapeText(b.id)+'">Cancel booking</button>')+'</div>').join(''):'<p class="muted">No bookings found on this device.</p>';document.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{$('cancelRef').value=b.dataset.cancel;page('cancel')});}
+$('bookingForm').onsubmit=e=>{e.preventDefault();if(!route){status('routeStatus','Calculate your route first.',true);return}const bookings=getBookings();const id='JUZ-'+Date.now().toString(36).toUpperCase();const booking={id,type:serviceType,name:$('first').value.trim()+' '+$('last').value.trim(),phone:$('phone').value,email:$('email').value,from:route.from,to:route.to,km:route.km,amount:route.amount,coords:route.coords,date:new Date().toLocaleString('en-ZA'),state:'WhatsApp prepared',parcel:serviceType==='ride'?null:{description:$('parcelName').value.trim(),recipient:$('recipient').value.trim(),phone:$('recipientPhone').value,email:$('recipientEmail').value}};bookings.unshift(booking);saveBookings(bookings);const mapLink=driverMap(route);const pickupLink=driverStart(route,0),destinationLink=driverStart(route,1);const message='JOZINI UBER - NEW TRANSPORT REQUEST\nReference: '+id+'\nType: '+names[serviceType]+'\nCustomer: '+booking.name+'\nCellphone: '+booking.phone+'\nEmail: '+booking.email+'\nPickup: '+route.from+'\nDestination: '+route.to+'\nDistance: '+route.km.toFixed(2)+' km\nFare: '+money(route.amount)+(booking.parcel?'\nItem / parcel: '+booking.parcel.description+'\nRecipient: '+booking.parcel.recipient+'\nRecipient cellphone: '+booking.parcel.phone+'\nRecipient email: '+booking.parcel.email:'')+'\nDriver route preview: '+mapLink+'\nSTART navigation to pickup: '+pickupLink+'\nSTART navigation to destination: '+destinationLink;sendWA(message);$('bookingResult').innerHTML='<div class="notice"><strong>WhatsApp message prepared.</strong><br>Reference: '+escapeText(id)+'<br>Total: '+money(booking.amount)+'<br>Press Send in WhatsApp to submit your request.<br><a target="_blank" rel="noopener" href="'+escapeText(mapLink)+'">Open driver route map</a></div>';$('confirm').disabled=true;};
+function renderBookings(){const list=getBookings();$('bookingList').innerHTML=list.length?list.map(b=>'<div class="booking"><h3>'+escapeText(b.id)+'</h3><span class="status '+(b.state==='Cancelled'?'cancelled':'')+'">'+escapeText(b.state)+'</span><p>'+escapeText(names[b.type])+' • '+escapeText(b.date)+'</p><p>'+escapeText(b.from)+' → '+escapeText(b.to)+'</p><p>'+Number(b.km).toFixed(2)+' km • <strong>'+money(Number(b.amount))+'</strong></p>'+(b.state==='Cancelled'?'':'<div class="actions"><a class="btn secondary" target="_blank" rel="noopener" href="'+escapeText(driverMap(b))+'">View route</a><a class="btn" target="_blank" rel="noopener" href="'+escapeText(driverStart(b,0))+'">Start to pickup</a><a class="btn" target="_blank" rel="noopener" href="'+escapeText(driverStart(b,1))+'">Start to destination</a></div>')+(b.state==='Cancelled'?'':'<button class="btn danger" data-cancel="'+escapeText(b.id)+'">Cancel booking</button>')+'</div>').join(''):'<p class="muted">No bookings found on this device.</p>';document.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{$('cancelRef').value=b.dataset.cancel;page('cancel')});}
 $('cancelForm').onsubmit=e=>{e.preventDefault();const list=getBookings(),ref=$('cancelRef').value.trim().toUpperCase(),name=$('cancelName').value.trim().toLowerCase(),phone=$('cancelPhone').value,email=$('cancelEmail').value.trim().toLowerCase();const b=list.find(x=>x.id===ref&&x.name.toLowerCase()===name&&x.phone===phone&&x.email.toLowerCase()===email);const reason=$('cancelReason').value;if(b){b.state='Cancelled';b.cancellation={name,phone,email,reason,date:new Date().toLocaleString('en-ZA')};saveBookings(list);}const message='JOZINI UBER - CANCELLATION REQUEST\nReference: '+(ref||'Not supplied')+'\nName: '+$('cancelName').value.trim()+'\nCellphone: '+phone+'\nEmail: '+email+'\nReason: '+reason+'\nPlease confirm cancellation.';sendWA(message);status('cancelResult','WhatsApp opened with your cancellation. Press Send to submit it.');$('cancelForm').reset();};
 </script>
 
@@ -91,6 +94,7 @@ $('cancelForm').onsubmit=e=>{e.preventDefault();const list=getBookings(),ref=$('
 /* No-key testing mode: OpenStreetMap + public OSRM road routing.
    No Google API key is needed. */
 {
+ const selected={};
  const places={
  'Jozini':[-27.4333,32.0667],
  'Mbazwana':[-27.552,32.548],
@@ -112,6 +116,7 @@ $('cancelForm').onsubmit=e=>{e.preventDefault();const list=getBookings(),ref=$('
    layer=L.layerGroup().addTo(testMap);
    testMap.on('click',e=>{
       const target=document.querySelector('input[name="mapTarget"]:checked').value;
+      selected[target]=[e.latlng.lat,e.latlng.lng];
       $(target).value=e.latlng.lat.toFixed(6)+','+e.latlng.lng.toFixed(6);
       resetRoute();
    });
@@ -119,7 +124,7 @@ $('cancelForm').onsubmit=e=>{e.preventDefault();const list=getBookings(),ref=$('
  };
  leafletScript.onload=initTest;
  leafletScript.onerror=()=>status('mapStatus','Map library could not load. Check internet access.',true);
- $('map').insertAdjacentHTML('beforebegin','<div class="notice"><strong>Embedded map</strong><br><label><input type="radio" name="mapTarget" value="pickup" checked style="width:auto"> Set pickup</label> &nbsp; <label><input type="radio" name="mapTarget" value="destination" style="width:auto"> Set destination</label><br>Type Jozini, Mbazwana, Manguzi, Ingwavuma or Hluhluwe, or tap the map.</div>');
+ $('map').insertAdjacentHTML('beforebegin','<div class="notice"><strong>South African route map – Jozini</strong><br><label><input type="radio" name="mapTarget" value="pickup" checked style="width:auto"> 1. Select pickup</label> &nbsp; <label><input type="radio" name="mapTarget" value="destination" style="width:auto"> 2. Select destination</label><br>Zoom in and tap exact locations. Search includes South Africa only.</div>');
  const resolvePoint=async(value)=>{
    const key=value.trim().toLowerCase();
    const match=Object.keys(places).find(k=>k.toLowerCase()===key);
@@ -128,7 +133,7 @@ $('cancelForm').onsubmit=e=>{e.preventDefault();const list=getBookings(),ref=$('
      const p=value.split(',').map(Number);
      if(p[0]>=-90&&p[0]<=90&&p[1]>=-180&&p[1]<=180)return p;
    }
-   const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=za&viewbox=31.8,-26.8,32.8,-28.1&q='+encodeURIComponent(value);
+   const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=za&viewbox=31.8,-26.8,32.8,-28.1&bounded=1&q='+encodeURIComponent(value);
    const res=await fetch(url);if(!res.ok)throw Error('Location search unavailable');
    const data=await res.json();if(!data.length)throw Error('Location not found');
    return [Number(data[0].lat),Number(data[0].lon)];
@@ -140,23 +145,27 @@ $('cancelForm').onsubmit=e=>{e.preventDefault();const list=getBookings(),ref=$('
    const current=++seq, token=routeSequence;
    status('routeStatus','Finding locations and driving distance...');
    try{
-     const [from,to]=await Promise.all([resolvePoint(a),resolvePoint(b)]);
+     const from=selected.pickup&&a===selected.pickup.join(',')?selected.pickup:await resolvePoint(a);
+     const to=selected.destination&&b===selected.destination.join(',')?selected.destination:await resolvePoint(b);
      const coords=[from,to].map(p=>p[1]+','+p[0]).join(';');
      const response=await fetch('https://router.project-osrm.org/route/v1/driving/'+coords+'?overview=full&geometries=geojson');
      if(!response.ok)throw Error('Road routing service unavailable');
      const data=await response.json();
      if(current!==seq||token!==routeSequence)return;
      if(data.code!=='Ok'||!data.routes?.length)throw Error('No driving route found');
-     const r=data.routes[0],km=r.distance/1000,amount=Math.max(1,Math.ceil(km))*15;
+     const r=data.routes[0],km=r.distance/1000,amount=Math.max(1500,Math.round(km*1500))/100;
      route={from:a,to:b,km,amount,coords:[from,to]};
      $('distance').textContent=km.toFixed(2)+' km';
      $('price').textContent=money(amount);
      $('confirm').disabled=false;
+     $('previewGoogle').disabled=false;$('previewGoogle').onclick=()=>window.open(driverMap(route),'_blank','noopener');
+     $('startPickup').disabled=false;$('startPickup').onclick=()=>window.open(driverStart(route,0),'_blank','noopener');
+     $('startDestination').disabled=false;$('startDestination').onclick=()=>window.open(driverStart(route,1),'_blank','noopener');
      status('routeStatus','Road route found. Estimated time: '+Math.ceil(r.duration/60)+' minutes. Fare calculated by Jozini Uber.');
      if(testMap&&layer){
        layer.clearLayers();
-       L.marker(from).addTo(layer).bindPopup('Pickup: '+escapeText(a));
-       L.marker(to).addTo(layer).bindPopup('Destination: '+escapeText(b));
+       L.marker(from).addTo(layer).bindPopup('PICKUP: '+escapeText(a)).openPopup();
+       L.marker(to).addTo(layer).bindPopup('DESTINATION: '+escapeText(b));
        const line=L.geoJSON(r.geometry,{style:{color:'#08783f',weight:5}}).addTo(layer);
        testMap.fitBounds(line.getBounds(),{padding:[25,25]});
      }
@@ -165,11 +174,13 @@ $('cancelForm').onsubmit=e=>{e.preventDefault();const list=getBookings(),ref=$('
    }
  };
  $('calculate').onclick=fallbackCalculate;
+ $('fullMap').onclick=()=>{const active=$('map').classList.toggle('fullscreen');$('fullMap').classList.toggle('mapExit',active);$('fullMap').textContent=active?'Close full map':'Full map';if(testMap)setTimeout(()=>testMap.invalidateSize(),100);};
+ ['pickup','destination'].forEach(id=>$(id).addEventListener('input',()=>{if($(id).value!==selected[id]?.join(','))delete selected[id];}));
  
  $('locate').onclick=()=>{
    if(!navigator.geolocation){status('routeStatus','Location unavailable.',true);return}
    navigator.geolocation.getCurrentPosition(p=>{
-     $('pickup').value=p.coords.latitude.toFixed(6)+','+p.coords.longitude.toFixed(6);
+     selected.pickup=[p.coords.latitude,p.coords.longitude];$('pickup').value=selected.pickup.join(',');
      resetRoute();status('routeStatus','Current location added. Enter your destination and calculate.');
    },()=>status('routeStatus','Location permission denied or unavailable. Try HTTPS hosting.',true));
  };
