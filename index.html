@@ -3,209 +3,1158 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Jozini Uber | Ride & Parcel</title>
+<title>Reseller Database</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
-:root{--green:#08783f;--dark:#101914;--soft:#edf8f1;--line:#dce5df;--muted:#647168;--red:#c73535}*{box-sizing:border-box}body{margin:0;background:#f4f7f5;color:var(--dark);font-family:Arial,sans-serif}button,input,select{font:inherit}button{cursor:pointer}header{background:#101914;color:white;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}header h1{margin:0;font-size:25px}header h1 span{color:#45d98b}header small{color:#b9c9bf}nav{display:flex;gap:8px;flex-wrap:wrap}nav button{background:transparent;border:1px solid #526459;color:white;padding:10px 15px;border-radius:8px}nav button.active{background:var(--green);border-color:var(--green)}main{max-width:1180px;margin:auto;padding:24px 16px}h2,h3{margin:0 0 10px}.muted{color:var(--muted);line-height:1.5}.hero{padding:28px;background:var(--green);color:white;border-radius:18px;margin-bottom:20px}.hero h2{font-size:clamp(25px,5vw,40px)}.hero p{margin-bottom:0}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}.type{border:1px solid var(--line);background:white;border-radius:10px;padding:14px 6px;color:var(--dark);font-size:14px}.type.active{border:2px solid var(--green);background:var(--soft);color:var(--green);font-weight:bold}.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.wide{grid-column:1/-1}label{font-size:13px;font-weight:bold}input,select{width:100%;padding:13px 10px;border:1px solid #cbd7ce;border-radius:8px;background:white;color:#17231b;min-width:0}input:focus{outline:2px solid #8bdbad;border-color:var(--green)}.section-title{font-size:16px;margin:20px 0 12px}.map{height:350px;border-radius:12px;overflow:hidden;background:#e8efe9;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted);position:relative}.map-message{padding:20px}.map-message strong{display:block;color:var(--dark);margin-bottom:10px}.map-message code{word-break:break-all}.quote{background:#101914;color:white;border-radius:12px;padding:20px;margin-top:15px}.quote-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.price{font-size:36px;font-weight:bold;color:#70e5a0}.quote p{color:#d2dfd6;font-size:14px;line-height:1.5;margin-bottom:0}.actions{display:flex;gap:9px;margin-top:15px;flex-wrap:wrap}.btn{border:0;background:var(--green);color:white;border-radius:9px;padding:13px 16px;font-weight:bold}.btn.secondary{background:#e9f2ec;color:#174d2e}.btn.danger{background:#fff0ef;color:var(--red);border:1px solid #efc4c1}.btn:disabled{opacity:.5;cursor:not-allowed}.notice{padding:12px;border-radius:8px;background:#edf8f1;color:#185735;font-size:14px;margin:12px 0;line-height:1.5}.notice.error{background:#fff0ef;color:#a12727}.hidden{display:none!important}.booking{border:1px solid var(--line);padding:16px;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}.booking h3{font-size:17px}.booking p{margin:7px 0;color:var(--muted);font-size:14px}.status{display:inline-block;padding:5px 9px;border-radius:15px;background:#e7f6ec;color:#126a38;font-size:12px}.status.cancelled{background:#fff0ef;color:#a12727}footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}.pac-container{z-index:9999!important}@media(max-width:760px){.layout{grid-template-columns:1fr}.panel{padding:16px}.map{height:290px}header{padding:15px}main{padding:16px 12px}.types{gap:5px}.type{font-size:12px;padding:13px 3px}}@media(max-width:350px){.fields{grid-template-columns:1fr}.wide{grid-column:auto}}
- .map.fullscreen{position:fixed!important;inset:8px!important;width:auto!important;height:auto!important;z-index:9000;background:white}#fullMap.mapExit{position:fixed;top:18px;right:18px;z-index:9001}#map{display:block} .btn:disabled{cursor:not-allowed} </style>
+ :root{
+ --burgundy:#046746; --orange:#018532; --white:#FFFFFF;
+ --charcoal:#17252E; --light-grey:#F2F8F4; --grey:#68736D; --border:#E4ECE7;
+ --green:#046746; --green2:#034F37; --gold:#018532;
+ --background:#F2F8F4; --black:#17252E;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:'Roboto','Arial',sans-serif;
+  background:var(--background);color:var(--black);
+}
+header{position:fixed;top:0;left:0;right:0;z-index:1000;background:var(--white);border-bottom:3px solid var(--orange);padding:12px 17px;display:flex;align-items:center;gap:12px;min-height:72px;box-shadow:0 3px 14px rgba(0,0,0,.07)}
+body{padding-top:76px;}
+header img{width:48px;height:48px;object-fit:contain}
+header h2{color:var(--burgundy);font-size:19px;margin:0;font-weight:800;letter-spacing:.3px}
+.container{max-width:850px;margin:22px auto;padding:14px}
+.panel{
+  background:white;padding:20px;border-radius:12px;
+  box-shadow:0 3px 15px #00000010;margin-bottom:17px;
+}
+h2,h3{color:var(--burgundy)}
+input,button{width:100%;padding:13px;margin:7px 0;border-radius:7px;font-size:15px}
+input{border:1px solid #ccc}
+button{background:var(--burgundy);color:white;border:0;cursor:pointer;font-weight:bold;transition:.2s}
+button:hover{background:var(--green2)}
+.gold-button{background:var(--orange);color:#fff}
+.secondary{background:#555}
+.hidden{display:none!important}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.menu button{min-height:75px}
+.stat{
+  background:#f4f6f3;padding:14px;border-radius:9px;
+  margin:9px 0;border-left:4px solid var(--orange);
+}
+.stat strong{display:block;color:var(--burgundy);font-size:22px;margin-top:7px}
+.status-active{color:green;font-weight:bold}
+.status-inactive{color:#c62828;font-weight:bold}
+.progress{height:13px;background:#ddd;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--burgundy),var(--orange));width:0}
+.circle{
+  width:155px;height:155px;border-radius:50%;border:10px solid var(--burgundy);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  margin:18px auto;color:var(--burgundy);
+}
+.circle strong{font-size:29px}
+.info-row{padding:12px 0;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+.info-row span{display:block;color:#777;font-size:13px;margin-bottom:4px}
+.info-row strong{color:#222}
+#loading{
+  position:fixed;inset:0;z-index:1000;background:white;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+}
+.spinner{
+  width:55px;height:55px;border:6px solid #e5e5e5;
+  border-top:6px solid var(--burgundy);border-right:6px solid var(--orange);
+  border-radius:50%;animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loading p{color:var(--burgundy);font-weight:bold}
+.message{background:#fff6dc;padding:13px;border-radius:8px;line-height:1.5}
+footer{text-align:center;color:#777;padding:20px;font-size:12px}
+@media(max-width:480px){
+  .menu{grid-template-columns:1fr}
+  .container{padding:10px}
+}
+
+/* AFRSPEc-INSPIRED PRESENTATION UPDATES */
+.panel{border:1px solid var(--border);border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.055)}
+.container{max-width:1100px;margin:22px auto;padding:14px}
+.menu button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:76px;border-radius:9px}
+.menu button i,.menu button svg{width:19px;height:19px;flex-shrink:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.info-row{border-bottom:1px solid var(--border)}
+.status-active{color:#23834e;font-weight:bold}
+.status-inactive{color:var(--orange);font-weight:bold}
+@media(max-width:480px){header{min-height:66px;padding:10px 13px}body{padding-top:70px}.container{padding:10px}.menu{grid-template-columns:1fr}}
+
+
+/* SCREENSHOT-INSPIRED GREEN BANKING THEME — VISUAL STYLES ONLY */
+
+html,body,button,input,select,textarea{
+  font-family:'Roboto',Arial,sans-serif !important;
+}
+body{
+  background:#F2F8F4 !important;
+  color:#17252E !important;
+  font-family:'Roboto',Arial,sans-serif !important;
+  -webkit-font-smoothing:antialiased;
+}
+header{
+  background:#FFFFFF !important;
+  border-bottom:1px solid #E4ECE7 !important;
+  box-shadow:0 4px 18px rgba(23,37,46,.07) !important;
+}
+header h2{color:#17252E !important;font-weight:700;letter-spacing:0 !important}
+.panel{
+  background:#FFFFFF !important;
+  border:1px solid #E7EEE9 !important;
+  border-radius:14px !important;
+  box-shadow:0 5px 22px rgba(23,37,46,.055) !important;
+}
+h2,h3{color:#17252E !important;font-weight:700;letter-spacing:-.25px}
+p{color:#59645E;line-height:1.6}
+button{
+  background:#046746 !important;
+  color:#FFFFFF !important;
+  border:0 !important;
+  border-radius:9px !important;
+  font-family:'Roboto',Arial,sans-serif !important;
+  font-weight:600 !important;
+  box-shadow:none;
+}
+button:hover{background:#034F37 !important}
+button.gold-button,.gold-button{background:#018532 !important;color:#FFFFFF !important}
+button.secondary,.secondary{background:#17252E !important;color:#FFFFFF !important}
+input{
+  background:#FFFFFF;
+  color:#17252E;
+  border:1px solid #D7E2DA !important;
+  border-radius:8px !important;
+  font-family:'Roboto',Arial,sans-serif !important;
+}
+input::placeholder{color:#87928B}
+input:focus{border-color:#046746 !important;outline:2px solid rgba(4,103,70,.12)}
+.menu button{
+  background:#FFFFFF !important;
+  color:#17252E !important;
+  border:1px solid #E4ECE7 !important;
+  box-shadow:0 3px 14px rgba(23,37,46,.045) !important;
+  justify-content:flex-start !important;
+  padding:18px !important;
+  text-align:left;
+}
+.menu button:hover{background:#F2F8F4 !important;border-color:#BBD7C6 !important}
+.menu button i,.menu button svg,button i,button svg{
+  color:#018532;
+  stroke:currentColor;
+}
+.stat{
+  background:#F2F8F4 !important;
+  border-left:4px solid #018532 !important;
+  border-radius:10px !important;
+}
+.stat strong{color:#046746 !important}
+.circle{
+  border-color:#046746 !important;
+  color:#046746 !important;
+  background:#FFFFFF;
+}
+.progress{background:#DDE9E1 !important}
+.progress-fill{background:linear-gradient(90deg,#046746,#018532) !important}
+.message{background:#EAF5ED !important;color:#234B36;border:1px solid #D6E9DC}
+.info-row{border-bottom-color:#E4ECE7 !important}
+.info-row span{color:#68736D !important}
+.info-row strong{color:#17252E !important}
+.status-active{color:#018532 !important}
+.status-inactive{color:#B54747 !important}
+#loading{background:#FFFFFF !important}
+.spinner{border-color:#DDE9E1;border-top-color:#046746;border-right-color:#018532}
+#loading p{color:#046746 !important}
+footer{color:#68736D !important}
+button:focus-visible,input:focus-visible{outline:2px solid #018532 !important;outline-offset:3px}
+@media(max-width:480px){
+  .panel{border-radius:12px !important}
+  .menu button{padding:17px !important}
+}
+.notice-overlay{
+  position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;
+  padding:22px;background:rgba(16,35,27,.58);backdrop-filter:blur(3px);
+}
+.notice-overlay.hidden{display:none !important}
+.notice-card{
+  width:min(100%,390px);padding:28px 24px 23px;text-align:center;background:#fff;
+  border:1px solid #DCEAE0;border-radius:18px;box-shadow:0 18px 55px rgba(0,0,0,.22);
+  animation:noticeIn .2s ease-out;
+}
+.notice-icon{
+  width:58px;height:58px;margin:0 auto 13px;border-radius:50%;display:flex;
+  align-items:center;justify-content:center;background:#EAF5ED;color:#018532;
+}
+.notice-icon svg{width:29px;height:29px;stroke:currentColor}
+.notice-card h2{margin:5px 0 10px;color:#17252E !important;font-size:22px;font-weight:700}
+.notice-card p{margin:0 0 22px;color:#59645E;font-size:16px;line-height:1.6;overflow-wrap:anywhere}
+.notice-card .notice-ok{width:100%;margin:0;padding:14px;background:#046746 !important;color:#fff !important;
+  border-radius:9px;font-size:16px;font-weight:700}
+.notice-card .notice-ok:hover{background:#034F37 !important}
+@keyframes noticeIn{from{opacity:0;transform:translateY(9px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+</style>
+<script src="https://unpkg.com/lucide@latest"></script>
 </head>
+
 <body>
-<header><div><h1>JOZINI <span>UBER</span></h1><small>Ride & Parcel Transport</small></div><nav><button class="active" data-page="book">Book a ride</button><button data-page="history">My bookings</button><button data-page="cancel">Cancel booking</button></nav></header>
-<main>
-<section class="hero"><h2>Your journey starts here.</h2><p>Affordable local rides and parcel transport around Jozini. From R30.</p></section>
-<section id="book" class="page">
-<div class="layout">
-<div class="panel">
-<h2>Request transport</h2><div class="muted">Choose what you want to transport.</div>
-<div class="types"><button type="button" class="type active" data-type="ride">Passenger only</button><button type="button" class="type" data-type="item">Passenger + item</button><button type="button" class="type" data-type="parcel">Send parcel</button></div>
-<form id="bookingForm">
-<div class="fields">
-<div class="field"><label for="first">Name</label><input id="first" required autocomplete="given-name" placeholder="Your name"></div>
-<div class="field"><label for="last">Surname</label><input id="last" required autocomplete="family-name" placeholder="Your surname"></div>
-<div class="field"><label for="phone">Cellphone number</label><input id="phone" type="tel" inputmode="numeric" pattern="0[0-9]{9}" maxlength="10" required placeholder="0XXXXXXXXX"></div>
-<div class="field"><label for="email">Email address</label><input id="email" type="email" required placeholder="Your email"></div>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <p id="loadingText">Connecting...</p>
 </div>
-<div id="parcelFields" class="hidden">
-<h3 class="section-title">Parcel and recipient information</h3>
-<div class="fields">
-<div class="field wide"><label for="parcelName">Name / description of parcel</label><input id="parcelName" placeholder="What are you sending?"></div>
-<div class="field"><label for="recipient">Recipient full name</label><input id="recipient" placeholder="Recipient name and surname"></div>
-<div class="field"><label for="recipientPhone">Recipient cellphone</label><input id="recipientPhone" type="tel" inputmode="numeric" pattern="0[0-9]{9}" maxlength="10" placeholder="0XXXXXXXXX"></div>
-<div class="field wide"><label for="recipientEmail">Recipient email</label><input id="recipientEmail" type="email" placeholder="Recipient email"></div>
-</div></div>
-<h3 class="section-title">Your route</h3>
-<div class="fields">
-<div class="field wide"><label for="pickup">Pickup area / location</label><input id="pickup" required placeholder="Search pickup in Jozini" autocomplete="off"></div>
-<div class="field wide"><label for="destination">Destination</label><input id="destination" required placeholder="Search destination in Jozini" autocomplete="off"></div>
+
+<!-- PROFESSIONAL VALIDATION / INFORMATION MESSAGE -->
+<div id="noticeOverlay" class="notice-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+  <div class="notice-card">
+    <div class="notice-icon"><i data-lucide="info"></i></div>
+    <h2 id="noticeTitle">Please Note</h2>
+    <p id="noticeText"></p>
+    <button type="button" class="notice-ok" onclick="closeNotice()">OK</button>
+  </div>
 </div>
-<div id="routeStatus" class="notice" role="status">Enter your pickup and destination to calculate your price.</div>
-<div class="actions"><button class="btn secondary" type="button" id="calculate">Calculate distance & price</button><button class="btn" type="button" id="locate">Use my location</button></div>
-<div class="field" style="margin-top:15px"><label for="surge">Demand pricing (operator setting)</label><select id="surge"><option value="1">Normal fare × 1</option><option value="1.5">High demand × 1.5</option><option value="2">Very high demand × 2</option><option value="3">Exceptional demand × 3</option></select><small>Test control: use normal fare unless the operator has announced a multiplier.</small></div>
-<div class="quote"><div class="quote-top"><div><small>ESTIMATED TOTAL</small><div id="price" class="price">R0.00</div></div><div><small>ROAD DISTANCE</small><div id="distance" style="font-size:23px;font-weight:bold">— km</div><small id="duration">— min</small></div></div><p>Base R5 + R7/km + R0.80/min. Minimum R30 before demand multiplier.</p><p id="fareBreakdown" aria-live="polite">Calculate your route to see the fare breakdown.</p></div>
-<div class="actions"><button id="confirm" class="btn" type="submit" disabled>Confirm & send to WhatsApp</button><button class="btn danger" type="button" id="clear">Cancel / clear request</button></div>
-<div id="bookingResult" role="status"></div>
-</form></div>
-<div class="panel"><h2>Live route map</h2><p class="muted">Search for your locations. Your route appears here without leaving Jozini Uber. The driver receives a route link in WhatsApp.</p>
-<div id="map" class="map"><div class="map-message"><strong>Loading embedded map</strong>The free map will appear here when the map library loads.</div></div>
-<div class="notice" id="mapStatus">Loading embedded map...</div><div class="actions"><button type="button" class="btn secondary" id="fullMap">Full map</button><button type="button" class="btn" id="previewGoogle" disabled>View route in Google Maps</button><button type="button" class="btn" id="startPickup" disabled>Start navigation to pickup</button><button type="button" class="btn" id="startDestination" disabled>Start navigation to destination</button></div><p class="muted">Driver: navigate to pickup first, then start navigation to destination. Google Maps may open separately for voice guidance.</p>
-<h3 class="section-title">Areas we aim to serve</h3><p class="muted">Jozini, Mbazwana, Manguzi, Ingwavuma, Hluhluwe and surrounding areas. Actual service coverage must be confirmed by the operator.</p>
-</div></div></section>
-<section id="history" class="page hidden"><div class="panel"><h2>My bookings</h2><p class="muted">Local copies on this device. Sending requires pressing Send in WhatsApp.</p><div id="bookingList"></div></div></section>
-<section id="cancel" class="page hidden"><div class="panel" style="max-width:650px;margin:auto"><h2>Cancel your booking</h2><p class="muted">Enter your booking reference and customer details, then select a reason.</p>
-<form id="cancelForm"><div class="fields">
-<div class="field wide"><label for="cancelRef">Booking reference</label><input id="cancelRef" placeholder="JUZ-..."></div>
-<div class="field"><label for="cancelName">Full name</label><input id="cancelName" required></div>
-<div class="field"><label for="cancelPhone">Cellphone number</label><input id="cancelPhone" type="tel" pattern="0[0-9]{9}" maxlength="10" required></div>
-<div class="field wide"><label for="cancelEmail">Email address</label><input id="cancelEmail" type="email" required></div>
-<div class="field wide"><label for="cancelReason">Reason for cancellation</label><select id="cancelReason" required><option value="">Choose a reason</option><option>I found a better car</option><option>I found another transport</option><option>I cancelled my trip totally</option></select></div>
-</div><div class="actions"><button class="btn danger" type="submit">Send cancellation to WhatsApp</button></div><div id="cancelResult" role="status"></div></form></div></section>
-</main><footer>JOZINI UBER • Ride & Parcel Transport • Jozini, South Africa</footer>
+
+<header>
+  <img src="111111111.png" alt="Company Logo">
+  <h2><i data-lucide="layout-dashboard" style="width:19px;height:19px;vertical-align:-4px;margin-right:7px"></i> AFRITECK RESELLER DATABASE</h2>
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+<section id="loginPage" class="panel hidden">
+  <h2>Reseller Login</h2>
+  <p>Please enter your reseller number and PIN.</p>
+  <input id="loginNumber" placeholder="Reseller Number">
+  <input id="loginPin" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN">
+  <button onclick="login()"><i data-lucide="log-in"></i> LOGIN</button>
+  <button class="gold-button" onclick="forgotDetails()">Forgot Reseller Number or PIN?</button>
+  <p id="loginMessage" style="color:#c62828;font-weight:bold"></p>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboardPage" class="hidden">
+  <div class="panel">
+    <h2>Welcome, <span id="welcomeName"></span></h2>
+    <p>Reseller Number: <strong id="welcomeNumber"></strong></p>
+    <p id="resellerTypeLabel">Your reseller account dashboard.</p>
+  </div>
+  <div class="panel">
+    <h3>My Account Menu</h3>
+    <div class="menu">
+      <button onclick="openPage('clientsPage')"><i data-lucide="users"></i> Total Number of Clients</button>
+      <button onclick="openPage('creditsPage')"><i data-lucide="chart-no-axes-combined"></i> Credit Performance</button>
+      <button onclick="openPage('balancePage')"><i data-lucide="wallet"></i> Check My Balance</button>
+      <button onclick="openPage('statusPage')"><i data-lucide="badge-check"></i> My Status</button>
+      <button onclick="openPage('informationPage')"><i data-lucide="user-round"></i> My Information</button>
+    </div>
+    <button class="secondary" onclick="logout()"><i data-lucide="log-out"></i> LOG OUT</button>
+  </div>
+</section>
+
+<!-- TOTAL CLIENTS -->
+<section id="clientsPage" class="hidden">
+  <div class="panel">
+    <h2>Total Number of Clients</h2>
+    <div class="stat">Total clients recruited<strong id="clientCount">0 Clients</strong></div>
+    <p>This section displays the total number of clients recruited under your reseller account.</p>
+    <button onclick="openPage('dashboardPage')"><i data-lucide="arrow-left"></i> BACK TO DASHBOARD</button>
+  </div>
+</section>
+
+<!-- CREDIT PERFORMANCE -->
+<section id="creditsPage" class="hidden">
+  <div class="panel">
+    <h2>Credit Performance</h2>
+    <p>Your recruitment credit performance is displayed below.</p>
+    <div class="circle" id="creditCircle"><strong id="creditPoints">11</strong><span>Out of 450</span></div>
+    <div class="progress"><div id="creditProgress" class="progress-fill"></div></div>
+    <p style="text-align:center;font-weight:bold;color:var(--burgundy)"><span id="creditPercentage">2.44%</span> Credit Performance</p>
+    <div class="stat">Clients Recruited<strong id="creditClients">0</strong></div>
+    <div class="stat">Total Credit Points<strong id="creditTotal">11</strong></div>
+    <div class="stat">Remaining Credits<strong id="creditRemaining">289</strong></div>
+    <div class="stat">Maximum Credit<strong>450</strong></div>
+    <div class="message" id="performanceMessage"></div>
+    <h3>Why Recruitment Credits Matter</h3>
+    <p>
+      Recruitment credits help Afriteck measure and recognise each reseller's
+      contribution to the growth of the company. When the company has staff
+      vacancies or opportunities to recruit new team members, we will review
+      reseller credit performance to help identify potential candidates for
+      employment.
+    </p>
+    <p>
+      Your recruitment performance helps us recognise commitment, consistency
+      and contribution to the company. Higher credit performance may strengthen
+      your consideration for future employment opportunities.
+    </p>
+    <p><strong>Important:</strong> Recruitment credits do not guarantee employment.
+      All appointments depend on company requirements, available vacancies and
+      selection criteria.</p>
+    <button onclick="openPage('dashboardPage')"><i data-lucide="arrow-left"></i> BACK TO DASHBOARD</button>
+  </div>
+</section>
+
+<!-- BALANCE -->
+<section id="balancePage" class="hidden">
+  <div class="panel">
+    <h2>Check My Balance</h2>
+    <div class="stat">Available Balance<strong id="availableBalance">R0.00</strong></div>
+    <div class="stat">Withdrawn Balance<strong id="withdrawnBalance">-R0.00</strong></div>
+    <p>Your balance information is displayed according to your reseller account records.</p>
+    <button onclick="openPage('dashboardPage')"><i data-lucide="arrow-left"></i> BACK TO DASHBOARD</button>
+  </div>
+</section>
+
+<!-- STATUS -->
+<section id="statusPage" class="hidden">
+  <div class="panel">
+    <h2>My Reseller Status</h2>
+    <div class="stat">Account Status<strong id="accountStatus"></strong></div>
+    <button onclick="openPage('dashboardPage')"><i data-lucide="arrow-left"></i> BACK TO DASHBOARD</button>
+  </div>
+</section>
+
+<!-- MY INFORMATION -->
+<section id="informationPage" class="hidden">
+  <div class="panel">
+    <h2>My Information</h2>
+    <h3 id="personalHeading">Personal Information</h3>
+    <div id="personalInformation"></div>
+    <h3>Reseller Account Information</h3>
+    <div id="accountInformation"></div>
+    <h3>Payment Information</h3>
+    <img src="222222222.png" alt="Bank Logo" style="width:100px;height:55px;object-fit:contain">
+    <div id="bankInformation"></div>
+    <button onclick="openPage('dashboardPage')"><i data-lucide="arrow-left"></i> BACK TO DASHBOARD</button>
+  </div>
+</section>
+
+</div>
+
+<footer>Reseller Database</footer>
+
 <script>
-'use strict';
-/* Replace this with your restricted Google Maps JavaScript API key. */
-const WHATSAPP_NUMBER='27842180202';
-/* Jozini Uber operator fare settings, in South African rand. */
-const FARE=Object.freeze({base:5,perKm:7,perMinute:0.80,minimum:30});
-function calculateFare(km,minutes,multiplier=1){
- if(!Number.isFinite(km)||!Number.isFinite(minutes)||km<0||minutes<0||![1,1.5,2,3].includes(multiplier))throw new Error('Invalid fare inputs');
- const raw=FARE.base+km*FARE.perKm+minutes*FARE.perMinute;
- const normal=Math.max(FARE.minimum,raw);
- return {base:FARE.base,distanceCharge:km*FARE.perKm,timeCharge:minutes*FARE.perMinute,normal,multiplier,total:Math.round(normal*multiplier*100)/100};
-}
-function fareDescription(f){return 'Base '+money(f.base)+' + distance '+money(f.distanceCharge)+' + time '+money(f.timeCharge)+' = '+money(f.base+f.distanceCharge+f.timeCharge)+'; minimum '+money(FARE.minimum)+'; normal fare '+money(f.normal)+' × '+f.multiplier+' = '+money(f.total);}
-function updateFare(){
- if(!route)return;
- const fare=calculateFare(route.km,route.minutes,Number($('surge').value));
- route.fare=fare;route.amount=fare.total;
- $('price').textContent=money(fare.total);
- $('fareBreakdown').textContent=fareDescription(fare);
+
+/* ==========================================================
+   AFRITECK RESELLER DATABASE
+   ==========================================================
+   INDIVIDUAL RESELLERS: 100 SLOTS
+   CORPORATE RESELLERS: 65 SLOTS
+
+   INDIVIDUAL NUMBERING: AF0260001 - AF0260100
+   CORPORATE NUMBERING:  AF026C0001 - AF026C0065
+
+   NO ID NUMBERS OR PASSPORT NUMBERS.
+   EDIT THE INFORMATION INSIDE EACH SLOT.
+   ========================================================== */
+
+
+/* ==========================================================
+   INDIVIDUAL RESELLER DATABASE
+   100 INDIVIDUAL SLOTS
+   ========================================================== */
+
+const resellerDatabase = [
+
+  /* INDIVIDUAL SLOT 1 */
+  {number:"AF0260001",pin:"1234",name:"Siyabonga",surname:"Mthethwa",gender:"",country:"South Africa",address:"",postalCode:"",phone:"0763567455",whatsapp:"0842180202",email:"syamthethwa173@gmail.com",clients:30,status:"Active",available:654,withdrawn:0,dateJoined:"2026-11-20",accountHolder:"Siyabonga Mthethwa",bankName:"Capitec Bank",bankAccount:"1729444588",branchCode:"470010",accountType:"Savings Account"},
+
+  /* INDIVIDUAL SLOT 2 */
+  {number:"AF0260002",pin:"2004",name:"Hlengi Internet Cafe",surname:"Mbazwana",gender:"",country:"South Africa",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 3 */
+  {number:"AF0260003",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 4 */
+  {number:"AF0260004",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 5 */
+  {number:"AF0260005",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 6 */
+  {number:"AF0260006",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 7 */
+  {number:"AF0260007",pin:"2002",name:"Fezeka",surname:"Thwala",gender:"",country:"South Africa",address:"",postalCode:"",phone:"0798255699",whatsapp:"0798255699",email:"fezeka@gmail.com",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 8 */
+  {number:"AF0260008",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 9 */
+  {number:"AF0260009",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 10 */
+  {number:"AF0260010",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 11 */
+  {number:"AF0260011",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 12 */
+  {number:"AF0260012",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 13 */
+  {number:"AF0260013",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 14 */
+  {number:"AF0260014K",pin:"1910",name:"Minenhle",surname:"Mthethwa",gender:"Female",country:"South Africa",address:"MAHLAKWE Area PO Box 195 Mbazwana",postalCode:"3974",phone:"0798965458",whatsapp:"0798965458",email:"manhlenqube@gmail.com",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"10 December 2026",accountHolder:"Miss MN Mthethwa ",bankName:"Capitec Bank",bankAccount:"1943559498",branchCode:"470010",accountType:"Savings account "},
+
+  /* INDIVIDUAL SLOT 15 */
+  {number:"AF0260015",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 16 */
+  {number:"AF0260016",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 17 */
+  {number:"AF0260017",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 18 */
+  {number:"AF0260018",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 19 */
+  {number:"AF0260019",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 20 */
+  {number:"AF0260020",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 21 */
+  {number:"AF0260021",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 22 */
+  {number:"AF0260022",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 23 */
+  {number:"AF0260023",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 24 */
+  {number:"AF0260024",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 25 */
+  {number:"AF0260025",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 26 */
+  {number:"AF0260026",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 27 */
+  {number:"AF0260027",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 28 */
+  {number:"AF0260028",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 29 */
+  {number:"AF0260029",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 30 */
+  {number:"AF0260030",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 31 */
+  {number:"AF0260031",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 32 */
+  {number:"AF0260032",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 33 */
+  {number:"AF0260033",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 34 */
+  {number:"AF0260034",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 35 */
+  {number:"AF0260035",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 36 */
+  {number:"AF0260036",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 37 */
+  {number:"AF0260037",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 38 */
+  {number:"AF0260038",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 39 */
+  {number:"AF0260039",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 40 */
+  {number:"AF0260040",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 41 */
+  {number:"AF0260041",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 42 */
+  {number:"AF0260042",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 43 */
+  {number:"AF0260043",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 44 */
+  {number:"AF0260044",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 45 */
+  {number:"AF0260045",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 46 */
+  {number:"AF0260046",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 47 */
+  {number:"AF0260047",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 48 */
+  {number:"AF0260048",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 49 */
+  {number:"AF0260049",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 50 */
+  {number:"AF0260050",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 51 */
+  {number:"AF0260051",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 52 */
+  {number:"AF0260052",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 53 */
+  {number:"AF0260053",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 54 */
+  {number:"AF0260054",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 55 */
+  {number:"AF0260055",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 56 */
+  {number:"AF0260056",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 57 */
+  {number:"AF0260057",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 58 */
+  {number:"AF0260058",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 59 */
+  {number:"AF0260059",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 60 */
+  {number:"AF0260060",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 61 */
+  {number:"AF0260061",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 62 */
+  {number:"AF0260062",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 63 */
+  {number:"AF0260063",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 64 */
+  {number:"AF0260064",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 65 */
+  {number:"AF0260065",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 66 */
+  {number:"AF0260066",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 67 */
+  {number:"AF0260067",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 68 */
+  {number:"AF0260068",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 69 */
+  {number:"AF0260069",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 70 */
+  {number:"AF0260070",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 71 */
+  {number:"AF0260071",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 72 */
+  {number:"AF0260072",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 73 */
+  {number:"AF0260073",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 74 */
+  {number:"AF0260074",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 75 */
+  {number:"AF0260075",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 76 */
+  {number:"AF0260076",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 77 */
+  {number:"AF0260077",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 78 */
+  {number:"AF0260078",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 79 */
+  {number:"AF0260079",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 80 */
+  {number:"AF0260080",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 81 */
+  {number:"AF0260081",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 82 */
+  {number:"AF0260082",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 83 */
+  {number:"AF0260083",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 84 */
+  {number:"AF0260084",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 85 */
+  {number:"AF0260085",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 86 */
+  {number:"AF0260086",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 87 */
+  {number:"AF0260087",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 88 */
+  {number:"AF0260088K",pin:"0000",name:"Nondumiso",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 89 */
+  {number:"AF0260089",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 90 */
+  {number:"AF0260090",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 91 */
+  {number:"AF0260091",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 92 */
+  {number:"AF0260092",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 93 */
+  {number:"AF0260093",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 94 */
+  {number:"AF0260094",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 95 */
+  {number:"AF0260095",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 96 */
+  {number:"AF0260096",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 97 */
+  {number:"AF0260097",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 98 */
+  {number:"AF0260098",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 99 */
+  {number:"AF0260099",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* INDIVIDUAL SLOT 100 */
+  {number:"AF0260100",pin:"0000",name:"",surname:"",gender:"",country:"",address:"",postalCode:"",phone:"",whatsapp:"",email:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""}
+
+];
+
+
+/* ==========================================================
+   CORPORATE RESELLER DATABASE
+   65 CORPORATE SLOTS
+   ========================================================== */
+
+const corporateDatabase = [
+
+  /* CORPORATE SLOT 1 */
+  {number:"AF0026001C",pin:"2040",companyName:"Zabesuthu Farm Pty Ltd ",tradingName:"Zabesuthu Farm Pty Ltd ",registrationNumber:"2024/29637/07",companyType:"Farm",country:"South Africa",province:"Gauteng ",city:"Westonaria",physicalAddress:"555 Bennet Avenue ",postalAddress:"Bennet Avenue ",postalCode:"1779",businessEmail:"zabesuthufarm@gmail.com",businessPhone:"0612768023",website:"not confirmed ",contactName:"Vika Nkambule",contactPosition:"Director ",contactEmail:"nkambule.vika42@gmail.com",contactPhone:"0639922354",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"10 December 2026",accountHolder:"V Nkambule",bankName:"Tymebank",bankAccount:"51018777820",branchCode:"678910",accountType:"Savings"},
+
+  /* CORPORATE SLOT 2 */
+  {number:"AF026C0002",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 3 */
+  {number:"AF026C0003",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 4 */
+  {number:"AF026C0004",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 5 */
+  {number:"AF026C0005",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 6 */
+  {number:"AF026C0006",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 7 */
+  {number:"AF026C0007",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 8 */
+  {number:"AF026C0008",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 9 */
+  {number:"AF026C0009",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 10 */
+  {number:"AF026C0010",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 11 */
+  {number:"AF026C0011",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 12 */
+  {number:"AF026C0012",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 13 */
+  {number:"AF026C0013",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 14 */
+  {number:"AF026C0014",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 15 */
+  {number:"AF026C0015",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 16 */
+  {number:"AF026C0016",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 17 */
+  {number:"AF026C0017",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 18 */
+  {number:"AF026C0018",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 19 */
+  {number:"AF026C0019",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 20 */
+  {number:"AF026C0020",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 21 */
+  {number:"AF026C0021",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 22 */
+  {number:"AF026C0022",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 23 */
+  {number:"AF026C0023",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 24 */
+  {number:"AF026C0024",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 25 */
+  {number:"AF026C0025",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 26 */
+  {number:"AF026C0026",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 27 */
+  {number:"AF026C0027",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 28 */
+  {number:"AF026C0028",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 29 */
+  {number:"AF026C0029",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 30 */
+  {number:"AF026C0030",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 31 */
+  {number:"AF026C0031",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 32 */
+  {number:"AF026C0032",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 33 */
+  {number:"AF026C0033",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 34 */
+  {number:"AF026C0034",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 35 */
+  {number:"AF026C0035",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 36 */
+  {number:"AF026C0036",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 37 */
+  {number:"AF026C0037",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 38 */
+  {number:"AF026C0038",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 39 */
+  {number:"AF026C0039",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 40 */
+  {number:"AF026C0040",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 41 */
+  {number:"AF026C0041",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 42 */
+  {number:"AF026C0042",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 43 */
+  {number:"AF026C0043",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 44 */
+  {number:"AF026C0044",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 45 */
+  {number:"AF026C0045",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 46 */
+  {number:"AF026C0046",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 47 */
+  {number:"AF026C0047",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 48 */
+  {number:"AF026C0048",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 49 */
+  {number:"AF026C0049",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 50 */
+  {number:"AF026C0050",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 51 */
+  {number:"AF026C0051",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 52 */
+  {number:"AF026C0052",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 53 */
+  {number:"AF026C0053",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 54 */
+  {number:"AF026C0054",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 55 */
+  {number:"AF026C0055",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 56 */
+  {number:"AF026C0056",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 57 */
+  {number:"AF026C0057",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 58 */
+  {number:"AF026C0058",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 59 */
+  {number:"AF026C0059",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 60 */
+  {number:"AF026C0060",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 61 */
+  {number:"AF026C0061",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 62 */
+  {number:"AF026C0062",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 63 */
+  {number:"AF026C0063",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 64 */
+  {number:"AF026C0064",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""},
+
+  /* CORPORATE SLOT 65 */
+  {number:"AF026C0065",pin:"0000",companyName:"",tradingName:"",registrationNumber:"",companyType:"",country:"South Africa",province:"",city:"",physicalAddress:"",postalAddress:"",postalCode:"",businessEmail:"",businessPhone:"",website:"",contactName:"",contactPosition:"",contactEmail:"",contactPhone:"",clients:0,status:"Active",available:0,withdrawn:0,dateJoined:"",accountHolder:"",bankName:"",bankAccount:"",branchCode:"",accountType:""}
+
+];
+
+
+/* ==========================================================
+   WEBSITE FUNCTIONS
+   ========================================================== */
+
+let currentReseller=null;
+
+function showLoading(message,duration,callback){
+  const loading=document.getElementById("loading");
+  document.getElementById("loadingText").textContent=message;
+  loading.classList.remove("hidden");
+
+  setTimeout(()=>{
+    loading.classList.add("hidden");
+    if(callback)callback();
+  },duration);
 }
 
-function sendWA(message){const url='https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message);window.location.assign(url);}
-function pointText(r,i){return r.coords?.[i]?.join(',')||(i===0?r.from:r.to);}
-function googleUrl(destination,origin=null,navigate=false){const p=new URLSearchParams({api:'1',destination,travelmode:'driving'});if(origin)p.set('origin',origin);if(navigate)p.set('dir_action','navigate');return 'https://www.google.com/maps/dir/?'+p.toString();}
-function driverMap(r){return googleUrl(pointText(r,1),pointText(r,0));}
-function driverStart(r,i){return googleUrl(pointText(r,i),null,true);}
-const $ = id => document.getElementById(id);
-let serviceType='ride',map=null,directions=null,route=null,autoPickup=null,autoDestination=null,geocoder=null,routeSequence=0;
-const names={ride:'Passenger only',item:'Passenger + item',parcel:'Send parcel'};
-function getBookings(){try{return JSON.parse(localStorage.getItem('joziniUberBookings')||'[]')}catch(e){return []}}
-function saveBookings(b){try{localStorage.setItem('joziniUberBookings',JSON.stringify(b));return true}catch(e){return false}}
-function escapeText(s){const d=document.createElement('div');d.textContent=String(s??'');return d.innerHTML}
-function money(n){return 'R'+n.toFixed(2)}
-function status(id,msg,error=false){const el=$(id);el.className='notice'+(error?' error':'');el.textContent=msg}
-function page(name){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!==name));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===name));if(name==='history')renderBookings();if(name==='book'&&map&&window.google)google.maps.event.trigger(map,'resize');window.scrollTo({top:0,behavior:'smooth'})}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>page(b.dataset.page));
-function setType(t){serviceType=t;document.querySelectorAll('.type').forEach(b=>b.classList.toggle('active',b.dataset.type===t));$('parcelFields').classList.toggle('hidden',t==='ride');['parcelName','recipient','recipientPhone','recipientEmail'].forEach(id=>{$(id).required=t!=='ride'});}
-document.querySelectorAll('.type').forEach(b=>b.onclick=()=>setType(b.dataset.type));
-function resetRoute(){routeSequence++;route=null;$('confirm').disabled=true;['previewGoogle','startPickup','startDestination'].forEach(id=>$(id).disabled=true);$('price').textContent='R0.00';$('distance').textContent='— km';$('duration').textContent='— min';$('fareBreakdown').textContent='Calculate your route to see the fare breakdown.';if(directions)directions.setDirections({routes:[]});status('routeStatus','Enter your pickup and destination to calculate your price.')}
-function mapFailure(){status('mapStatus','Map service unavailable.',true)}
-function calculate(){status('routeStatus','Loading road routing service...',true)}
-$('calculate').onclick=calculate;
-['pickup','destination'].forEach(id=>$(id).addEventListener('input',resetRoute));
-$('clear').onclick=()=>{ $('bookingForm').reset();setType('ride');resetRoute();$('bookingResult').innerHTML='';};
-$('surge').addEventListener('change',updateFare);
-$('bookingForm').onsubmit=e=>{e.preventDefault();if(!route){status('routeStatus','Calculate your route first.',true);return}const bookings=getBookings();const id='JUZ-'+Date.now().toString(36).toUpperCase();const booking={id,type:serviceType,name:$('first').value.trim()+' '+$('last').value.trim(),phone:$('phone').value,email:$('email').value,from:route.from,to:route.to,km:route.km,minutes:route.minutes,fare:route.fare,amount:route.amount,coords:route.coords,date:new Date().toLocaleString('en-ZA'),state:'WhatsApp prepared',parcel:serviceType==='ride'?null:{description:$('parcelName').value.trim(),recipient:$('recipient').value.trim(),phone:$('recipientPhone').value,email:$('recipientEmail').value}};bookings.unshift(booking);saveBookings(bookings);const mapLink=driverMap(route);const pickupLink=driverStart(route,0),destinationLink=driverStart(route,1);const message='JOZINI UBER - NEW TRANSPORT REQUEST\nReference: '+id+'\nType: '+names[serviceType]+'\nCustomer: '+booking.name+'\nCellphone: '+booking.phone+'\nEmail: '+booking.email+'\nPickup: '+route.from+'\nDestination: '+route.to+'\nDistance: '+route.km.toFixed(2)+' km\nFare: '+money(route.amount)+(booking.parcel?'\nItem / parcel: '+booking.parcel.description+'\nRecipient: '+booking.parcel.recipient+'\nRecipient cellphone: '+booking.parcel.phone+'\nRecipient email: '+booking.parcel.email:'')+'\nDriver route preview: '+mapLink+'\nSTART navigation to pickup: '+pickupLink+'\nSTART navigation to destination: '+destinationLink;sendWA(message);$('bookingResult').innerHTML='<div class="notice"><strong>WhatsApp message prepared.</strong><br>Reference: '+escapeText(id)+'<br>Total: '+money(booking.amount)+'<br>Press Send in WhatsApp to submit your request.<br><a target="_blank" rel="noopener" href="'+escapeText(mapLink)+'">Open driver route map</a></div>';$('confirm').disabled=true;};
-function renderBookings(){const list=getBookings();$('bookingList').innerHTML=list.length?list.map(b=>'<div class="booking"><h3>'+escapeText(b.id)+'</h3><span class="status '+(b.state==='Cancelled'?'cancelled':'')+'">'+escapeText(b.state)+'</span><p>'+escapeText(names[b.type])+' • '+escapeText(b.date)+'</p><p>'+escapeText(b.from)+' → '+escapeText(b.to)+'</p><p>'+Number(b.km).toFixed(2)+' km • <strong>'+money(Number(b.amount))+'</strong></p>'+(b.state==='Cancelled'?'':'<div class="actions"><a class="btn secondary" target="_blank" rel="noopener" href="'+escapeText(driverMap(b))+'">View route</a><a class="btn" target="_blank" rel="noopener" href="'+escapeText(driverStart(b,0))+'">Start to pickup</a><a class="btn" target="_blank" rel="noopener" href="'+escapeText(driverStart(b,1))+'">Start to destination</a></div>')+(b.state==='Cancelled'?'':'<button class="btn danger" data-cancel="'+escapeText(b.id)+'">Cancel booking</button>')+'</div>').join(''):'<p class="muted">No bookings found on this device.</p>';document.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{$('cancelRef').value=b.dataset.cancel;page('cancel')});}
-$('cancelForm').onsubmit=e=>{e.preventDefault();const list=getBookings(),ref=$('cancelRef').value.trim().toUpperCase(),name=$('cancelName').value.trim().toLowerCase(),phone=$('cancelPhone').value,email=$('cancelEmail').value.trim().toLowerCase();const b=list.find(x=>x.id===ref&&x.name.toLowerCase()===name&&x.phone===phone&&x.email.toLowerCase()===email);const reason=$('cancelReason').value;if(b){b.state='Cancelled';b.cancellation={name,phone,email,reason,date:new Date().toLocaleString('en-ZA')};saveBookings(list);}const message='JOZINI UBER - CANCELLATION REQUEST\nReference: '+(ref||'Not supplied')+'\nName: '+$('cancelName').value.trim()+'\nCellphone: '+phone+'\nEmail: '+email+'\nReason: '+reason+'\nPlease confirm cancellation.';sendWA(message);status('cancelResult','WhatsApp opened with your cancellation. Press Send to submit it.');$('cancelForm').reset();};
+function showNotice(message,title="Please Note"){
+  document.getElementById("noticeTitle").textContent=title;
+  document.getElementById("noticeText").textContent=message;
+  const overlay=document.getElementById("noticeOverlay");
+  overlay.classList.remove("hidden");
+  if(window.lucide) lucide.createIcons();
+}
+
+function closeNotice(){
+  document.getElementById("noticeOverlay").classList.add("hidden");
+}
+
+function login(){
+  const number=document.getElementById("loginNumber").value.trim().toUpperCase();
+  const pin=document.getElementById("loginPin").value.trim();
+
+  let reseller=resellerDatabase.find(r=>r.number===number&&r.pin===pin);
+  let isCorporate=false;
+
+  if(!reseller){
+    reseller=corporateDatabase.find(r=>r.number===number&&r.pin===pin);
+    isCorporate=!!reseller;
+  }
+
+  if(!reseller){
+    showNotice("The Reseller Number or PIN you entered is incorrect. Please check your details and try again.","Login Details Incorrect");
+    return;
+  }
+
+  if(isCorporate&&!reseller.companyName){
+    showNotice("Your corporate reseller information has not been completed. Please contact the Afriteck Help Desk for assistance.","Account Information Incomplete");
+    return;
+  }
+
+  if(!isCorporate&&!reseller.name){
+    showNotice("The Reseller Number or PIN you entered is incorrect. Please check your details and try again.","Login Details Incorrect");
+    return;
+  }
+
+  currentReseller=reseller;
+  currentReseller.resellerType=isCorporate?"Corporate":"Individual";
+
+  showLoading("Verifying Reseller Account...",1200,()=>{
+    loadResellerInformation();
+    openPage("dashboardPage",false);
+  });
+}
+
+function forgotDetails(){
+  showNotice("To get your Reseller Number and PIN, please contact the Afriteck Help Desk or Administrator for assistance.","Need Your Login Details?");
+}
+
+function openPage(pageId,withLoading=true){
+  const displayPage=()=>{
+    document.querySelectorAll(".container > section").forEach(page=>{
+      page.classList.add("hidden");
+    });
+    document.getElementById(pageId).classList.remove("hidden");
+    window.scrollTo(0,0);
+  };
+
+  if(withLoading){
+    showLoading("Loading...",650,displayPage);
+  }else{
+    displayPage();
+  }
+}
+
+
+/* ==========================================================
+   SOUTH AFRICAN MONEY FORMATTING
+   NO THOUSANDS COMMAS
+   DECIMAL POINT FOR CENTS ONLY
+   ========================================================== */
+
+function formatMoney(amount){
+  const value=Number(amount)||0;
+  const fixed=Math.abs(value).toFixed(2);
+  const parts=fixed.split(".");
+  const whole=String(Number(parts[0])).replace(/\B(?=(\d{3})+(?!\d))/g," ");
+  const cents=parts[1];
+
+  return "R"+whole+"."+cents;
+}
+
+function formatWithdrawn(amount){
+  return "-"+formatMoney(Math.abs(Number(amount)||0));
+}
+
+
+/* ==========================================================
+   LOAD RESELLER INFORMATION
+   ========================================================== */
+
+function loadResellerInformation(){
+  const r=currentReseller;
+  if(!r)return;
+
+  const isCorporate=r.resellerType==="Corporate";
+
+  document.getElementById("welcomeName").textContent=
+    isCorporate?r.companyName:r.name+" "+r.surname;
+
+  document.getElementById("welcomeNumber").textContent=r.number;
+
+  document.getElementById("resellerTypeLabel").textContent=
+    isCorporate?"Corporate Reseller Account Dashboard":"Individual Reseller Account Dashboard";
+
+  document.getElementById("clientCount").textContent=r.clients+" Clients";
+
+  const points=Math.min(450,11+(Number(r.clients)||0)*11);
+  const remaining=450-points;
+  const percentage=(points/450)*100;
+
+  document.getElementById("creditPoints").textContent=points;
+  document.getElementById("creditClients").textContent=r.clients;
+  document.getElementById("creditTotal").textContent=points;
+  document.getElementById("creditRemaining").textContent=remaining;
+  document.getElementById("creditProgress").style.width=percentage+"%";
+
+ if(document.getElementById("creditPercentage")){
+  document.getElementById("creditPercentage").textContent=percentage.toFixed(2)+"%";
+ }
+ if(document.getElementById("creditCircle")){
+  const angle=percentage*3.6;
+  document.getElementById("creditCircle").style.borderColor="var(--burgundy)";
+  document.getElementById("creditCircle").style.borderTopColor="var(--orange)";
+  document.getElementById("creditCircle").style.borderRightColor=angle>=180?"var(--orange)":"var(--burgundy)";
+ }
+
+  let performance="Getting Started! Your reseller journey has begun. Recruit your first client to increase your recruitment credits.";
+
+  if(points>=250){
+    performance="Outstanding Performance! You are very close to reaching the maximum recruitment credit. Keep up the excellent work!";
+  }else if(points>=150){
+    performance="Excellent Performance! You are making strong progress. Continue growing your network.";
+  }else if(points>=75){
+    performance="Very Good Performance! Your efforts are showing positive results. Keep moving forward.";
+  }
+
+  document.getElementById("performanceMessage").textContent=performance;
+
+  document.getElementById("availableBalance").textContent=formatMoney(r.available);
+  document.getElementById("withdrawnBalance").textContent=formatWithdrawn(r.withdrawn);
+
+  const statusElement=document.getElementById("accountStatus");
+  statusElement.textContent=r.status;
+  statusElement.className=
+    String(r.status).toLowerCase()==="active"?"status-active":"status-inactive";
+
+
+  /* INDIVIDUAL PERSONAL INFORMATION */
+
+  if(!isCorporate){
+
+    document.getElementById("personalHeading").textContent="Personal Information";
+
+    document.getElementById("personalInformation").innerHTML=
+      infoRow("Name",r.name)+
+      infoRow("Surname",r.surname)+
+      infoRow("Gender",r.gender)+
+      infoRow("Country",r.country)+
+      infoRow("Full Residential Address",r.address)+
+      infoRow("Postal Code",r.postalCode)+
+      infoRow("Phone Number",r.phone)+
+      infoRow("WhatsApp Number",r.whatsapp)+
+      infoRow("Email Address",r.email);
+
+  }else{
+
+    /* CORPORATE COMPANY INFORMATION */
+
+    document.getElementById("personalHeading").textContent="Company Information";
+
+    document.getElementById("personalInformation").innerHTML=
+      infoRow("Company Name",r.companyName)+
+      infoRow("Trading Name",r.tradingName)+
+      infoRow("Company Registration Number",r.registrationNumber)+
+      infoRow("Company Type",r.companyType)+
+      infoRow("Country",r.country)+
+      infoRow("Province",r.province)+
+      infoRow("City",r.city)+
+      infoRow("Physical Address",r.physicalAddress)+
+      infoRow("Postal Address",r.postalAddress)+
+      infoRow("Postal Code",r.postalCode)+
+      infoRow("Business Email",r.businessEmail)+
+      infoRow("Business Phone",r.businessPhone)+
+      infoRow("Company Website",r.website)+
+      infoRow("Contact Person",r.contactName)+
+      infoRow("Contact Person Position",r.contactPosition)+
+      infoRow("Contact Person Email",r.contactEmail)+
+      infoRow("Contact Person Phone",r.contactPhone);
+  }
+
+
+  /* RESELLER ACCOUNT INFORMATION */
+
+  document.getElementById("accountInformation").innerHTML=
+    infoRow("Reseller Type",r.resellerType)+
+    infoRow("Reseller Number",r.number)+
+    infoRow("Date Joined",r.dateJoined)+
+    infoRow("Account Status",r.status);
+
+
+  /* BANKING INFORMATION */
+
+  document.getElementById("bankInformation").innerHTML=
+    infoRow("Account Holder",r.accountHolder)+
+    infoRow("Bank Name",r.bankName)+
+    infoRow("Account Number",r.bankAccount)+
+    infoRow("Branch Code",r.branchCode)+
+    infoRow("Account Type",r.accountType);
+}
+
+
+function infoRow(label,value){
+  return `<div class="info-row">
+    <span>${escapeHTML(label)}</span>
+    <strong>${escapeHTML(value||"Not provided")}</strong>
+  </div>`;
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,character=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[character]));
+}
+
+function logout(){
+  currentReseller=null;
+  document.getElementById("loginNumber").value="";
+  document.getElementById("loginPin").value="";
+  document.getElementById("loginMessage").textContent="";
+  openPage("loginPage");
+}
+
+
+/* ==========================================================
+   OPENING SEQUENCE
+   ========================================================== */
+
+window.addEventListener("load",()=>{
+  const steps=[
+    ["Connecting...",3000],
+    ["Checking Connection...",3000],
+    ["Verifying...",2000],
+    ["Loading...",2000]
+  ];
+
+  let total=0;
+
+  steps.forEach(([message,duration])=>{
+    setTimeout(()=>{
+      document.getElementById("loadingText").textContent=message;
+    },total);
+    total+=duration;
+  });
+
+  setTimeout(()=>{
+    if(window.lucide) lucide.createIcons();
+    document.getElementById("loading").classList.add("hidden");
+    document.getElementById("loginPage").classList.remove("hidden");
+  },total);
+});
+
 </script>
-
-<script>
-/* No-key testing mode: OpenStreetMap + public OSRM road routing.
-   No Google API key is needed. */
-{
- const selected={};
- const places={
- 'Jozini':[-27.4333,32.0667],
- 'Mbazwana':[-27.552,32.548],
- 'Manguzi':[-26.986,32.741],
- 'Ingwavuma':[-27.121,31.992],
- 'Hluhluwe':[-28.018,32.274]
- };
- const leafletCss=document.createElement('link');
- leafletCss.rel='stylesheet';leafletCss.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(leafletCss);
- const leafletScript=document.createElement('script');
- leafletScript.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
- document.head.appendChild(leafletScript);
- let testMap=null,layer=null,seq=0;
- const initTest=()=>{
-   if(!window.L)return;
-   $('map').innerHTML='';
-   testMap=L.map('map').setView(places.Jozini,10);
-   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(testMap);
-   layer=L.layerGroup().addTo(testMap);
-   testMap.on('click',e=>{
-      const target=document.querySelector('input[name="mapTarget"]:checked').value;
-      selected[target]=[e.latlng.lat,e.latlng.lng];
-      $(target).value=e.latlng.lat.toFixed(6)+','+e.latlng.lng.toFixed(6);
-      resetRoute();
-   });
-   status('mapStatus','OpenStreetMap. Select pickup and destination, or tap the map to choose a point.');
- };
- leafletScript.onload=initTest;
- leafletScript.onerror=()=>status('mapStatus','Map library could not load. Check internet access.',true);
- $('map').insertAdjacentHTML('beforebegin','<div class="notice"><strong>South African route map – Jozini</strong><br><label><input type="radio" name="mapTarget" value="pickup" checked style="width:auto"> 1. Select pickup</label> &nbsp; <label><input type="radio" name="mapTarget" value="destination" style="width:auto"> 2. Select destination</label><br>Zoom in and tap exact locations. Search includes South Africa only.</div>');
- const resolvePoint=async(value)=>{
-   const key=value.trim().toLowerCase();
-   const match=Object.keys(places).find(k=>k.toLowerCase()===key);
-   if(match)return places[match];
-   if(/^-?\d+(\.\d+)?,\s*-?\d+(\.\d+)?$/.test(value)){
-     const p=value.split(',').map(Number);
-     if(p[0]>=-90&&p[0]<=90&&p[1]>=-180&&p[1]<=180)return p;
-   }
-   const url='https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=za&viewbox=31.8,-26.8,32.8,-28.1&bounded=1&q='+encodeURIComponent(value);
-   const res=await fetch(url);if(!res.ok)throw Error('Location search unavailable');
-   const data=await res.json();if(!data.length)throw Error('Location not found');
-   return [Number(data[0].lat),Number(data[0].lon)];
- };
- const fallbackCalculate=async()=>{
-   resetRoute();
-   const a=$('pickup').value.trim(),b=$('destination').value.trim();
-   if(!a||!b){status('routeStatus','Enter pickup and destination first.',true);return}
-   const current=++seq, token=routeSequence;
-   status('routeStatus','Finding locations and driving distance...');
-   try{
-     const from=selected.pickup&&a===selected.pickup.join(',')?selected.pickup:await resolvePoint(a);
-     const to=selected.destination&&b===selected.destination.join(',')?selected.destination:await resolvePoint(b);
-     const coords=[from,to].map(p=>p[1]+','+p[0]).join(';');
-     const response=await fetch('https://router.project-osrm.org/route/v1/driving/'+coords+'?overview=full&geometries=geojson');
-     if(!response.ok)throw Error('Road routing service unavailable');
-     const data=await response.json();
-     if(current!==seq||token!==routeSequence)return;
-     if(data.code!=='Ok'||!data.routes?.length)throw Error('No driving route found');
-     const r=data.routes[0],km=r.distance/1000,minutes=r.duration/60;
-     route={from:a,to:b,km,minutes,coords:[from,to]};
-     updateFare();
-     $('distance').textContent=km.toFixed(2)+' km';
-     $('duration').textContent=minutes.toFixed(1)+' min';
-     $('confirm').disabled=false;
-     $('previewGoogle').disabled=false;$('previewGoogle').onclick=()=>window.open(driverMap(route),'_blank','noopener');
-     $('startPickup').disabled=false;$('startPickup').onclick=()=>window.open(driverStart(route,0),'_blank','noopener');
-     $('startDestination').disabled=false;$('startDestination').onclick=()=>window.open(driverStart(route,1),'_blank','noopener');
-     status('routeStatus','Road route found. Estimated time: '+minutes.toFixed(1)+' minutes. Fare calculated by Jozini Uber.');
-     if(testMap&&layer){
-       layer.clearLayers();
-       L.marker(from).addTo(layer).bindPopup('PICKUP: '+escapeText(a)).openPopup();
-       L.marker(to).addTo(layer).bindPopup('DESTINATION: '+escapeText(b));
-       const line=L.geoJSON(r.geometry,{style:{color:'#08783f',weight:5}}).addTo(layer);
-       testMap.fitBounds(line.getBounds(),{padding:[25,25]});
-     }
-   }catch(err){
-     if(current===seq&&token===routeSequence)status('routeStatus','Could not calculate: '+err.message+'. Try a nearby town or tap two points on the map.',true);
-   }
- };
- $('calculate').onclick=fallbackCalculate;
- $('fullMap').onclick=()=>{const active=$('map').classList.toggle('fullscreen');$('fullMap').classList.toggle('mapExit',active);$('fullMap').textContent=active?'Close full map':'Full map';if(testMap)setTimeout(()=>testMap.invalidateSize(),100);};
- ['pickup','destination'].forEach(id=>$(id).addEventListener('input',()=>{if($(id).value!==selected[id]?.join(','))delete selected[id];}));
- 
- $('locate').onclick=()=>{
-   if(!navigator.geolocation){status('routeStatus','Location unavailable.',true);return}
-   navigator.geolocation.getCurrentPosition(p=>{
-     selected.pickup=[p.coords.latitude,p.coords.longitude];$('pickup').value=selected.pickup.join(',');
-     resetRoute();status('routeStatus','Current location added. Enter your destination and calculate.');
-   },()=>status('routeStatus','Location permission denied or unavailable. Try HTTPS hosting.',true));
- };
-}
-</script>
-
 </body>
 </html>
+
